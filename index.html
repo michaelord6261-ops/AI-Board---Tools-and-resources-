@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>@michael_ord — AI Board</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.29.0/dist/tabler-icons.min.css"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#eef3fb;min-height:100vh}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+input,textarea,select,button{font-family:inherit}
+input::placeholder{color:rgba(255,255,255,0.38)}
+a{text-decoration:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script type="text/babel">
+const {useState,useMemo,useEffect,useRef}=React;
+
+const INITIAL=[
+  {title:"MIT Report: 95% of GenAI Pilots Are Failing",url:"https://fortune.com/search?q=MIT+generative+AI+pilots+failing",category:"Research",description:"Fortune's coverage of MIT-backed research finding 95% of enterprise GenAI pilots fail to reach production. Identifies core failure modes: poor problem selection, weak data infrastructure, and change management gaps. Essential context for any AI transformation leader making the case for a structured approach."},
+  {title:"Ben Evans: Presentations Archive",url:"https://www.ben-evans.com/presentations",category:"Research",description:"Free slide decks from Benedict Evans, one of the most cited tech analysts covering AI, automation, and market transitions. Dense with data on AI market sizing, consumer behaviour shifts, and platform economics. Frequently referenced at board and exec level — regularly updated."},
+  {title:"After Automation — Every's Manifesto",url:"https://every-s-manifesto-production.up.railway.app/after-automation.pdf",category:"Research",description:"A philosophical manifesto from Every exploring what knowledge work and human purpose look like after AI absorbs routine cognitive tasks. Challenges common assumptions about the future of professional life. A slow read worth your time — PDF."},
+  {title:"Claude 101 — The basics (Level 1)",url:"https://claude101.com",category:"Learning",description:"Official beginner certificate course on the Claude learning platform. Covers fundamentals: prompting structure, conversation design, and getting consistent outputs. Takes ~20 minutes and earns a shareable certificate. The right starting point before any other Claude course."},
+  {title:"Claude for Dummies (Level 1)",url:"https://lnkd.in/gTKxkNrY",category:"Learning",description:"Accessible guide for anyone new to Claude with no technical background required. Covers how Claude works, how to frame requests clearly, and how to avoid the most common beginner mistakes. Good for onboarding colleagues starting from scratch."},
+  {title:"Claude Cowork — Real workflows (Level 2)",url:"https://claude-co.work",category:"Learning",description:"Level 2 course (~55 mins) focused entirely on practical workflows rather than theory. Covers Claude for documents, research synthesis, email drafting, and structured task execution. Where you start to feel the actual productivity lift."},
+  {title:"Claude for Teams (Level 2)",url:"https://how-claude.team",category:"Learning",description:"Covers how Claude works in a team setting — shared Projects, team-level prompt libraries, and producing consistent outputs across colleagues. Directly relevant for anyone rolling out Claude at department or org level."},
+  {title:"Cowork + Projects walkthrough (Level 2)",url:"https://lnkd.in/d8BHqTvV",category:"Learning",description:"Deep walkthrough of Claude's Projects feature — persistent memory, shared instructions, and team-level prompts. Shows how to move Claude from a chat tool to a configured, repeatable team process. Key for serious deployments."},
+  {title:"Claude for Slides with Gamma (Level 2)",url:"https://how-to-gamma.ai",category:"Learning",description:"Shows how to pair Claude with Gamma (the AI-native presentation builder) to go from brief to polished deck in minutes. Useful for anyone producing slides regularly who wants to cut time spent on structure and formatting."},
+  {title:"Claude Skills (Level 2)",url:"https://claude-skills.free",category:"Learning",description:"Covers building and saving reusable prompt templates and skills inside Claude. Reduces repetition across common task types and ensures consistent quality. Useful for teams wanting standardised Claude outputs without starting from scratch each time."},
+  {title:"Claude Code (Level 3)",url:"https://claudecode.free",category:"Learning",description:"Level 3 course (~45 mins) covering Claude Code — the terminal-based agentic coding tool. Covers autonomous file editing, multi-step coding workflows, and using Claude as a development partner rather than a code snippet generator."},
+  {title:"Stop hitting Claude's limits (Level 3)",url:"https://lnkd.in/gzzhvrY6",category:"Learning",description:"Advanced guide to managing Claude's context window — summarisation strategies, chunking approaches, and how to maintain coherence across very long projects. For power users hitting walls with large documents or extended workflows."},
+  {title:"Upload yourself in Claude (Level 3)",url:"https://lnkd.in/dgDDpgBv",category:"Learning",description:"Covers how to build a persistent memory layer inside Claude using Projects and custom instructions so it responds consistently with your personal context, preferences, and working style."},
+  {title:"Stop prompting Claude (Level 3)",url:"https://lnkd.in/e47NxW22",category:"Learning",description:"Shifts thinking from ad hoc prompting to building system-level workflows — moving Claude from a tool you interact with to a process you configure once and run repeatedly. The step that separates heavy users from true power users."},
+  {title:"Anthropic Skilljar — Official training",url:"https://anthropic.skilljar.com/",category:"Learning",description:"Official Anthropic training and certification platform. Covers Claude fundamentals through to advanced enterprise deployment, API usage, and responsible AI practices. The authoritative source for structured Claude learning with verified credentials."},
+  {title:"Developing Agentic Systems (Microsoft Learn)",url:"https://learn.microsoft.com/en-us/training/paths/gh-developing-agentic-systems-1",category:"Learning",description:"Microsoft Learn path for building AI agents using GitHub Copilot and agentic frameworks. Covers multi-step reasoning, tool use, and agentic system architecture. Good technical grounding for anyone building on top of AI APIs."},
+  {title:"Impactdemy Collections",url:"https://www.impactdemy.com/collections",category:"Learning",description:"Curated AI learning collections for impact-focused professionals. Covers practical AI applications across business functions with a bias toward outcomes over theory. Good supplementary resource alongside the Claude-specific courses."},
+  {title:"Andrej Karpathy Skills",url:"https://github.com/forrestchang/andrej-karpathy-skills",category:"Learning",description:"Skills roadmap inspired by Andrej Karpathy's AI education approach. Karpathy (ex-OpenAI, ex-Tesla) is one of the most respected AI educators globally — this repo distils his recommended learning path for understanding AI from first principles."},
+  {title:"Dust.tt",url:"https://dust.tt/",category:"Tools",description:"Enterprise AI platform for deploying custom AI agents and workflows across teams. Used by companies like Notion and Alan. Supports multi-agent pipelines, knowledge base connectors, and team-level AI deployment at scale."},
+  {title:"Goose — Open-source AI agent",url:"https://github.com/aaif-goose/goose",category:"Tools",description:"Block's open-source local AI agent. Runs entirely on your machine, supports MCP tools and custom integrations, and is fully auditable. Strong option for developers who want a self-hosted agentic AI without sending data to external servers."},
+  {title:"Notion AI Transformation Assessment",url:"https://notion-ai-assessment.vercel.app/",category:"Tools",description:"Quick self-assessment tool (5–10 mins) for benchmarking AI transformation maturity across key dimensions. Produces a score with gap analysis — useful as a starting point before launching an AI programme or presenting a business case."},
+  {title:"Refero Design Styles",url:"https://styles.refero.design/",category:"Tools",description:"Curated library of UI design patterns, visual styles, and interaction references from leading products. Useful for anyone designing AI product interfaces, evaluating UX direction, or benchmarking what good AI-era product design looks like."},
+  {title:"Obsidian Mind (Plugin)",url:"https://github.com/breferrari/obsidian-mind",category:"Tools",description:"Plugin for Obsidian (the popular local knowledge base) that adds visual mind mapping. Useful for structuring AI research, mapping concept hierarchies, and building visual layers on top of your note-taking system."},
+  {title:"Tufte / VDQI Plugin",url:"https://github.com/gnurio/tufte-vdqi-plugin",category:"Tools",description:"Plugin inspired by Edward Tufte's Visual Display of Quantitative Information. Brings Tufte's clarity principles (data-ink ratio, chartjunk elimination) into a modern workflow tool."},
+  {title:"Flopen™ by Vettaflo",url:"https://vettaflo.com/products/flopen",category:"Tools",description:"A connected productivity hardware/software product from Vettaflo. Bridges physical and digital workflows. Worth exploring if you're evaluating physical-digital productivity tooling alongside AI software."},
+  {title:"Product Management World Resources",url:"https://www.prodmgmt.world/resources",category:"Reading",description:"Curated resource library for product managers navigating the AI product era. Covers frameworks, case studies, and reference material on building AI-native products, evaluating AI tools, and leading teams through technology transitions."},
+  {title:"Shared AI Notes Doc",url:"https://docs.google.com/document/d/1zmqqIWpmLWnqvOPH4Ui3znx1sXErbkXNYUrrTmnaiFU/mobilebasic",category:"Reading",description:"Shared Google Doc containing AI notes, learnings, and curated content. Open-access — click to read directly. May contain source material that fed into this resource collection."},
+  {title:"Jason Lemkin on AI in B2B SaaS",url:"https://x.com/jasonlk/status/2057197923146862621",category:"Threads",description:"Jason Lemkin is the founder of SaaStr, the world's largest B2B/SaaS community. This thread cuts through AI hype with direct observations on what's actually happening with AI adoption in enterprise SaaS — directly relevant for GTM and sales leaders."},
+  {title:"@cgtwts — AI thread",url:"https://x.com/cgtwts/status/2052331797640515960",category:"Threads",description:"Bookmarked X thread on AI strategy or tools. Saved for its insight on current AI developments — open to read the full context and decide if it belongs in your own reading list."},
+  {title:"@_avichawla — Data/AI thread",url:"https://x.com/_avichawla/status/2052326975034048754",category:"Threads",description:"Avichawla is a well-followed data science educator on X. This thread covers practical AI/ML workflow techniques, tool comparisons, or productivity tips for working with AI models."},
+  {title:"@cyrilxbt — AI trends (1)",url:"https://x.com/cyrilxbt/status/2052361597000032594",category:"Threads",description:"Cyril is a commentator on AI and emerging technology. This thread covers current AI landscape observations — saved for its take on where things are heading in the near term."},
+  {title:"@cyrilxbt — AI trends (2)",url:"https://x.com/cyrilxbt/status/2052235121416188114",category:"Threads",description:"Second thread from Cyril — a follow-up or related perspective on AI direction and market developments. Pair with thread (1) for the full picture."},
+  {title:"@coreyganim — AI thread",url:"https://x.com/coreyganim/status/2050885844760678700",category:"Threads",description:"Bookmarked thread from Corey Ganim on AI tools or strategy. Saved for relevant insight — open to read the full thread in context."},
+  {title:"@blyons151 — Thread",url:"https://x.com/blyons151/status/2045273056214470915",category:"Threads",description:"Bookmarked AI or tech thread from @blyons151. Saved as part of an ongoing collection of useful X content — open to read the full thread."},
+  {title:"@taliagold — Thread",url:"https://x.com/taliagold/status/2047062066230698255",category:"Threads",description:"Talia Gold is a known voice on AI applications and technology. Bookmarked thread likely covers AI tools, adoption patterns, or practical workflows."},
+  {title:"@sairahul1 — AI workflows",url:"https://x.com/sairahul1/status/2049390786027167985",category:"Threads",description:"Sai Rahul covers AI productivity and automation workflows on X. Shares practical tips, tool comparisons, or efficiency hacks for working with AI models day-to-day."},
+  {title:"@ai_rohitt — AI tools thread",url:"https://x.com/ai_rohitt/status/2049484890333393006",category:"Threads",description:"AI Rohit shares hands-on reviews and workflow tips for AI tools. Saved for its practical, applied perspective — useful for staying current on what tools are worth testing."},
+  {title:"@damidefi — Thread",url:"https://x.com/damidefi/status/2049438687457399073",category:"Threads",description:"Bookmarked thread at the intersection of AI and emerging tech. Saved for an alternative angle on AI developments — open for the full context."},
+  {title:"Instagram Reel — AI content (1)",url:"https://www.instagram.com/reel/DYxDK5ixq07/",category:"Videos",description:"Saved Instagram reel covering AI tools or workflows. Short-form video content bookmarked for a practical AI demonstration or explainer. Good for sharing with colleagues who prefer video over written content."},
+  {title:"Instagram Reel — AI content (2)",url:"https://www.instagram.com/reel/DXev39lDaal/",category:"Videos",description:"Second saved Instagram reel on AI topics. Short-form video content — open Instagram to watch. Part of an ongoing collection of visual AI content."},
+];
+
+const CATS=["All","Research","Learning","Tools","Reading","Threads","Videos"];
+const CAT_ICONS={All:"ti-layout-grid",Research:"ti-microscope",Learning:"ti-school",Tools:"ti-tool",Reading:"ti-book-2",Threads:"ti-brand-x",Videos:"ti-player-play"};
+const CAT_S={
+  Research:{bg:"#eddff8",color:"#521d70",lbg:"#f7f0fd",icon:"ti-microscope"},
+  Learning:{bg:"#d4e5ff",color:"#152ea0",lbg:"#eef4ff",icon:"ti-school"},
+  Tools:   {bg:"#c8f0f4",color:"#0d7080",lbg:"#eafbfd",icon:"ti-tool"},
+  Reading: {bg:"#d4e4f8",color:"#1e3c80",lbg:"#ecf3fd",icon:"ti-book-2"},
+  Threads: {bg:"#cce8f8",color:"#0a507a",lbg:"#e8f5fd",icon:"ti-brand-x"},
+  Videos:  {bg:"#e2d4f4",color:"#3e187a",lbg:"#f3edfb",icon:"ti-player-play"},
+};
+
+const W={bg:"#ffffff",bg2:"#f8fafc",bg3:"#eef3fb",border:"rgba(0,0,0,0.09)",txt:"#1e293b",txt2:"#64748b",txt3:"#94a3b8"};
+
+const getDomain=u=>{try{return new URL(u.startsWith("http")?u:"https://"+u).hostname.replace("www.","");}catch{return "";}};
+const getFavicon=u=>{const d=getDomain(u);return d?`https://www.google.com/s2/favicons?domain=${d}&sz=128`:"";}
+
+function App(){
+  const [custom,setCustom]=useState([]);
+  const [search,setSearch]=useState("");
+  const [activeCat,setActiveCat]=useState("All");
+  const [copied,setCopied]=useState(null);
+  const [imgErr,setImgErr]=useState({});
+  const [showAdd,setShowAdd]=useState(false);
+  const [addUrl,setAddUrl]=useState("");
+  const [addTitle,setAddTitle]=useState("");
+  const [addDesc,setAddDesc]=useState("");
+  const [addCat,setAddCat]=useState("Tools");
+  const urlRef=useRef();
+
+  useEffect(()=>{
+    try{const s=localStorage.getItem("ai-board-custom");if(s)setCustom(JSON.parse(s));}catch{}
+  },[]);
+
+  const all=useMemo(()=>[...INITIAL,...custom],[custom]);
+
+  const filtered=useMemo(()=>{
+    const q=search.toLowerCase();
+    return all.filter(r=>(activeCat==="All"||r.category===activeCat)&&(!q||r.title.toLowerCase().includes(q)||r.description.toLowerCase().includes(q)));
+  },[all,search,activeCat]);
+
+  const counts=useMemo(()=>{
+    const c={All:all.length};
+    all.forEach(r=>{c[r.category]=(c[r.category]||0)+1;});
+    return c;
+  },[all]);
+
+  const copy=(url,i)=>{
+    navigator.clipboard.writeText(url).then(()=>{setCopied(i);setTimeout(()=>setCopied(null),1600);});
+  };
+
+  const submit=()=>{
+    if(!addTitle.trim()||!addUrl.trim())return;
+    const r={title:addTitle.trim(),url:addUrl.trim(),category:addCat,description:addDesc.trim()||"Added manually."};
+    const next=[...custom,r];
+    setCustom(next);
+    try{localStorage.setItem("ai-board-custom",JSON.stringify(next));}catch{}
+    setShowAdd(false);setAddUrl("");setAddTitle("");setAddDesc("");setAddCat("Tools");
+  };
+
+  const removeCustom=(idx)=>{
+    const next=custom.filter((_,i)=>i!==idx);
+    setCustom(next);
+    try{localStorage.setItem("ai-board-custom",JSON.stringify(next));}catch{}
+  };
+
+  return(
+    <div style={{fontFamily:"inherit",background:W.bg3,minHeight:"100vh"}}>
+      <h2 className="sr-only">AI Board by @michael_ord</h2>
+
+      {/* Header */}
+      <div style={{
+        position:"relative",overflow:"hidden",
+        background:`radial-gradient(ellipse 130% 80% at -5% 55%,rgba(100,170,255,.75) 0%,transparent 50%),radial-gradient(ellipse 70% 60% at 92% 15%,rgba(130,55,210,.6) 0%,transparent 42%),radial-gradient(ellipse 55% 70% at 60% 95%,rgba(30,150,210,.5) 0%,transparent 45%),radial-gradient(ellipse 45% 45% at 28% 18%,rgba(200,225,255,.45) 0%,transparent 38%),radial-gradient(ellipse 35% 40% at 75% 55%,rgba(160,100,240,.3) 0%,transparent 35%),linear-gradient(120deg,#08144a 0%,#101e8a 18%,#1636b8 32%,#1e56cc 48%,#1230a8 68%,#080e50 85%,#040a38 100%)`,
+        padding:"32px 24px 26px",
+        borderRadius:"0 0 16px 16px"
+      }}>
+        <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",marginBottom:10}}>
+          <div>
+            <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:6}}>
+              <i className="ti ti-robot" style={{fontSize:18,color:"#7dd4f8"}}></i>
+              <span style={{fontSize:11,fontWeight:500,color:"rgba(180,210,255,.75)",letterSpacing:1,textTransform:"uppercase"}}>AI Board</span>
+            </div>
+            <h1 style={{margin:"0 0 6px",fontSize:22,fontWeight:500,color:"#fff",letterSpacing:"-0.4px"}}>@michael_ord</h1>
+            <p style={{margin:"0 0 18px",color:"rgba(200,220,255,.65)",fontSize:13,lineHeight:1.5,maxWidth:440}}>
+              Cool and useful things. Added as I find them, in no particular order…
+            </p>
+          </div>
+          <button onClick={()=>{setShowAdd(v=>!v);setTimeout(()=>urlRef.current&&urlRef.current.focus(),60);}} style={{
+            display:"flex",alignItems:"center",gap:5,padding:"8px 14px",
+            borderRadius:8,cursor:"pointer",border:"0.5px solid rgba(255,255,255,.25)",
+            background:"rgba(255,255,255,.12)",color:"#fff",fontSize:12,fontWeight:500,flexShrink:0
+          }}>
+            <i className={`ti ${showAdd?"ti-x":"ti-plus"}`} style={{fontSize:13}}></i>
+            {showAdd?"Cancel":"Add URL"}
+          </button>
+        </div>
+        <div style={{position:"relative"}}>
+          <i className="ti ti-search" style={{position:"absolute",left:11,top:"50%",transform:"translateY(-50%)",fontSize:14,color:"rgba(255,255,255,.35)"}}></i>
+          <input type="search" placeholder="Search resources…" value={search}
+            onChange={e=>setSearch(e.target.value)}
+            style={{width:"100%",padding:"9px 12px 9px 34px",borderRadius:8,
+              border:"0.5px solid rgba(255,255,255,.15)",background:"rgba(255,255,255,.1)",
+              color:"#fff",fontSize:13,outline:"none"}}
+          />
+        </div>
+      </div>
+
+      {/* Add panel */}
+      {showAdd&&(
+        <div style={{margin:"12px 24px 0",background:W.bg,border:`0.5px solid ${W.border}`,borderRadius:12,padding:"18px 20px"}}>
+          <p style={{margin:"0 0 12px",fontSize:13,fontWeight:500,color:W.txt,display:"flex",alignItems:"center",gap:6}}>
+            <i className="ti ti-plus" style={{fontSize:14,color:"#1636b8"}}></i>
+            Add a resource manually
+          </p>
+          <div style={{display:"flex",flexDirection:"column",gap:8}}>
+            <input ref={urlRef} type="url" placeholder="URL — https://…" value={addUrl}
+              onChange={e=>setAddUrl(e.target.value)}
+              style={{padding:"8px 12px",borderRadius:8,border:`0.5px solid ${W.border}`,
+                background:W.bg2,color:W.txt,fontSize:13,outline:"none"}}
+            />
+            <input type="text" placeholder="Title" value={addTitle}
+              onChange={e=>setAddTitle(e.target.value)}
+              style={{padding:"8px 12px",borderRadius:8,border:`0.5px solid ${W.border}`,
+                background:W.bg2,color:W.txt,fontSize:13,outline:"none"}}
+            />
+            <textarea placeholder="Description (optional)" value={addDesc}
+              onChange={e=>setAddDesc(e.target.value)} rows={3}
+              style={{padding:"8px 12px",borderRadius:8,border:`0.5px solid ${W.border}`,
+                background:W.bg2,color:W.txt,fontSize:13,outline:"none",resize:"vertical",fontFamily:"inherit"}}
+            />
+            <div style={{display:"flex",gap:8}}>
+              <select value={addCat} onChange={e=>setAddCat(e.target.value)}
+                style={{padding:"7px 10px",borderRadius:8,border:`0.5px solid ${W.border}`,
+                  background:W.bg2,color:W.txt,fontSize:13,outline:"none"}}>
+                {CATS.filter(c=>c!=="All").map(c=><option key={c}>{c}</option>)}
+              </select>
+              <button onClick={submit} disabled={!addTitle.trim()||!addUrl.trim()} style={{
+                flex:1,padding:"8px 14px",borderRadius:8,border:"none",cursor:"pointer",
+                background:(!addTitle.trim()||!addUrl.trim())?"#c8d8f8":"#1636b8",
+                color:"#fff",fontSize:12,fontWeight:500,
+                display:"flex",alignItems:"center",justifyContent:"center",gap:5
+              }}>
+                <i className="ti ti-plus" style={{fontSize:13}}></i>
+                Add to board
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Filters */}
+      <div style={{padding:"12px 24px 0",display:"flex",gap:5,flexWrap:"wrap"}}>
+        {CATS.map(c=>(
+          <button key={c} onClick={()=>setActiveCat(c)} style={{
+            display:"flex",alignItems:"center",gap:4,padding:"5px 11px",
+            borderRadius:20,cursor:"pointer",fontSize:12,fontWeight:500,whiteSpace:"nowrap",
+            border:activeCat===c?"none":`0.5px solid ${W.border}`,
+            background:activeCat===c?"#1636b8":W.bg,
+            color:activeCat===c?"#fff":W.txt2
+          }}>
+            <i className={`ti ${CAT_ICONS[c]}`} style={{fontSize:12}}></i>
+            {c} <span style={{opacity:.55,fontWeight:400}}>({counts[c]||0})</span>
+          </button>
+        ))}
+      </div>
+
+      <p style={{padding:"8px 24px 2px",margin:0,fontSize:11,color:W.txt3}}>
+        {filtered.length} of {all.length} resources
+      </p>
+
+      {/* Grid */}
+      <div style={{padding:"10px 24px 40px",display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(280px,1fr))",gap:12}}>
+        {filtered.length===0?(
+          <div style={{gridColumn:"1/-1",textAlign:"center",padding:"48px 0",color:W.txt3}}>
+            <i className="ti ti-search-off" style={{fontSize:28,display:"block",marginBottom:8}}></i>
+            <p style={{fontSize:14}}>No results for "{search}"</p>
+          </div>
+        ):filtered.map((r,i)=>{
+          const s=CAT_S[r.category];
+          const fav=getFavicon(r.url);
+          const domain=getDomain(r.url);
+          const hasImg=fav&&!imgErr[r.url];
+          const customIdx=i-INITIAL.length;
+          const isCustom=i>=INITIAL.length;
+          return(
+            <div key={r.url+i} style={{background:W.bg,border:`0.5px solid ${W.border}`,borderRadius:12,overflow:"hidden",display:"flex",flexDirection:"column"}}>
+              <div style={{height:70,background:s.lbg,display:"flex",alignItems:"center",gap:12,padding:"0 16px",borderBottom:`0.5px solid ${W.border}`}}>
+                <div style={{width:42,height:42,borderRadius:10,background:W.bg,border:`0.5px solid ${W.border}`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,overflow:"hidden"}}>
+                  {hasImg?(
+                    <img src={fav} alt="" width={28} height={28} onError={()=>setImgErr(e=>({...e,[r.url]:true}))}/>
+                  ):(
+                    <i className={`ti ${s.icon}`} style={{fontSize:18,color:s.color}}></i>
+                  )}
+                </div>
+                <div style={{flex:1,minWidth:0}}>
+                  <p style={{margin:"0 0 3px",fontSize:11,fontWeight:500,color:W.txt2,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{domain||r.category}</p>
+                  <div style={{display:"flex",alignItems:"center",gap:6}}>
+                    <span style={{display:"inline-flex",alignItems:"center",gap:3,padding:"2px 7px",borderRadius:20,fontSize:10,fontWeight:500,background:s.bg,color:s.color}}>
+                      <i className={`ti ${s.icon}`} style={{fontSize:10}}></i>
+                      {r.category}
+                    </span>
+                    {isCustom&&<span style={{fontSize:10,color:W.txt3,fontStyle:"italic"}}>added</span>}
+                  </div>
+                </div>
+                {isCustom&&(
+                  <button onClick={()=>removeCustom(customIdx)} title="Remove" style={{background:"none",border:"none",cursor:"pointer",color:W.txt3,padding:4,flexShrink:0}}>
+                    <i className="ti ti-x" style={{fontSize:13}}></i>
+                  </button>
+                )}
+              </div>
+              <div style={{padding:"14px 16px",flex:1,display:"flex",flexDirection:"column",gap:8}}>
+                <p style={{margin:0,fontSize:13,fontWeight:500,color:W.txt,lineHeight:1.4}}>{r.title}</p>
+                <p style={{margin:0,fontSize:12,color:W.txt2,lineHeight:1.6,flex:1}}>{r.description}</p>
+                <div style={{display:"flex",gap:6,marginTop:4}}>
+                  <a href={r.url} target="_blank" rel="noopener noreferrer" style={{
+                    flex:1,padding:"7px 10px",borderRadius:8,background:"#1636b8",color:"#fff",
+                    fontSize:12,fontWeight:500,textAlign:"center",
+                    display:"flex",alignItems:"center",justifyContent:"center",gap:4
+                  }}>
+                    <i className="ti ti-external-link" style={{fontSize:12}}></i>
+                    Open
+                  </a>
+                  <button onClick={()=>copy(r.url,i)} style={{
+                    padding:"7px 10px",borderRadius:8,
+                    border:`0.5px solid ${W.border}`,
+                    background:copied===i?"#d4edff":W.bg2,
+                    color:copied===i?"#1636b8":W.txt2,
+                    cursor:"pointer",fontSize:12,display:"flex",alignItems:"center",gap:4
+                  }}>
+                    <i className={`ti ${copied===i?"ti-check":"ti-copy"}`} style={{fontSize:12}}></i>
+                    {copied===i?"Copied":"Copy"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
