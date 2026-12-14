@@ -7,6 +7,17 @@ Sources: `docs/autopilot-spec.md` (Autopilot spec) and the "Mazlan adoption brai
 ## Decision
 Autopilot is **Phase 5 of the adoption brain kit**, not a separate project. The build uses the kit's repo (`mazlan-adoption-brain` monorepo), warehouse schema (`adoption`), dbt for models, and n8n for pipelines. Python is used only for scoring, validation analysis and tests.
 
+## What the architecture board adds
+Source: the "Mazlan adoption brain: architecture and priority actions" whiteboard. Facts below are the board's, not verified here.
+
+- **Layers:** 0 People (contact record), 1 Facts (warehouse), 2 Evidence (SharePoint and call extracts), 3 Know-how canon. One team plugin reads all four and powers Autopilot, MBRs/trial reviews/LAMPs, and content. The Adoption Hub (internal knowledgebase) is fed from the plugin; MVP live 4 to 15 January.
+- **Person fluency stages (content):** 1 Starter, 2 Explorer, 3 Practitioner, 4 Builder, 5 Multiplier. Stages 1 to 3 are measured; 4 and 5 are confirmed by a Champion or adoption manager. The account stage (Try to Embed) drives alerts; the person's stage drives content.
+- **Starting thresholds (proposal, to live in config):** Starter to Explorer: 3+ active days in 30 plus a level 1 action. Explorer to Practitioner: 12+ active days plus level 2 actions. Practitioner to Builder: 18+ active days plus a level 3 action in regular use. Builder: level 4 actions with prompts reused by 5+ users in 2+ teams.
+- **Two-axis engine:** depth (highest golden-action level completed, 1 to 5, tagged by Product) by frequency (active days in 30). Depth sets the level; daily use lifts it by one, capped at 5. Four quadrants: light and occasional, daily but shallow, deep but occasional, deep and daily. Every recommendation records which axis it moves.
+- **IQMP golden actions by level (draft, for Product to confirm):** the 17 levelled IDs and 2 trust events are now seeded in `warehouse/registry/golden_actions.yaml`. Board claim: Search is 83% of IQMP Mazlan turns (591 of 712, four weeks to 31 Oct, 25 accounts), so most users sit at level 1.
+- **Six content tags:** audience, fluency stage, account stage, product, persona, golden action. Autopilot never serves untagged content.
+- **Six-week plan:** week 1 name layer owners and get InfoSec sign-off; week 2 tagging live; week 4 calls extracted; week 6 plugin shipped and Autopilot pilot on 25 accounts.
+
 ## Where each Autopilot phase lands
 
 | Autopilot phase (old) | Now lives in | Notes |
