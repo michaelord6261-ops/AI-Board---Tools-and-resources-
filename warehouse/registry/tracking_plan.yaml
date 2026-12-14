@@ -1,0 +1,37 @@
+# Tracking plan, vendor-neutral (Segment-style track / identify / group).
+# Source: docs/autopilot-spec.md, "Tracking schema". Event names in the registry are
+# illustrative until reconciled with the existing golden-action telemetry.
+version: 1
+max_events: 60  # spec: 30 to 60 events in total
+
+# Privacy: events carry IDs only. These names are rejected if they appear as properties.
+forbidden_property_names: [email, name, first_name, last_name, full_name, phone]
+
+core_properties:
+  - {name: user_id, type: string, notes: Identifies the user; never a name or email}
+  - {name: account_id, type: string, notes: Account is the unit for stages and alerts}
+  - {name: product, type: string, notes: IQMP first}
+  - {name: agent, type: string, notes: Which Mazlan agent}
+  - {name: skill, type: string, notes: Which skill within the agent}
+  - {name: golden_action_id, type: string, notes: Key into the golden-action registry}
+  - {name: tier, type: enum, values: [activation, habit, maturity]}
+  - {name: user_role, type: string, notes: From identify traits}
+  - {name: outcome, type: enum, values: [completed, saved, exported, abandoned]}
+  - {name: source, type: enum, values: [organic, recommended, certification, onboarding]}
+  - {name: recommendation_id, type: string, nullable: true, notes: Links the action to the recommendation that prompted it}
+  - {name: timestamp, type: datetime, notes: "ISO 8601, UTC"}
+
+identify_traits:
+  user: [role, department, seniority, certification_level, first_seen, champion_flag]
+
+group_traits:
+  account:
+    - plan
+    - product_set
+    - icp_fit_tier
+    - region
+    - trial_or_paid_status
+    - strategic_programme_flag
+    - csm_owner
+    - adoption_manager_owner
+    - holdout_flag

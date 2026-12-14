@@ -1,0 +1,63 @@
+# Golden-action registry. Source of truth; the warehouse seed is generated from this file
+# (python -m autopilot export-seed).
+#
+# Seeded ONLY from the IQMP golden-action table on the adoption brain architecture board.
+# Names are the board's wording. depth_level values are DRAFT levels for Product to confirm.
+# Nothing is invented: agent, skill, tier, event_name and owner are null until Product supplies
+# them (see the PM intake sheet), so every entry is `proposed`. Tier is left null on purpose:
+# the mapping from tier (activation, habit, maturity) to depth level 1-5 is an open decision
+# (docs/decisions.md Q4).
+version: 1
+golden_actions:
+  # Level 1: Find
+  - {id: SRCH-01, name: Query answered, depth_level: 1, source: &board "adoption brain board, IQMP depth table (draft)"}
+  - {id: CAPA-06, name: CAPA retrieval, depth_level: 1, source: *board}
+
+  # Level 2: Record
+  - {id: CAPA-01, name: NC created, depth_level: 2, source: *board}
+  - id: INC-01
+    name: Incident or occurrence reported
+    depth_level: 2
+    source: *board
+    notes: Board lists "INC-01/02 incident or occurrence reported"; which ID is which is TBC.
+  - id: INC-02
+    name: Incident or occurrence reported
+    depth_level: 2
+    source: *board
+    notes: Board lists "INC-01/02 incident or occurrence reported"; which ID is which is TBC.
+  - {id: AUD-02, name: Checklist saved, depth_level: 2, source: *board}
+
+  # Level 3: Analyse
+  - {id: CAPA-03, name: Five Whys, depth_level: 3, source: *board}
+  - {id: CAPA-05, name: Action added, depth_level: 3, source: *board}
+  - id: DOC-01
+    name: Document review
+    depth_level: 3
+    source: *board
+    notes: Board lists "DOC-01/03 document review"; which ID is which is TBC.
+  - id: DOC-03
+    name: Document review
+    depth_level: 3
+    source: *board
+    notes: Board lists "DOC-01/03 document review"; which ID is which is TBC.
+  - {id: AUD-04, name: Live findings, depth_level: 3, source: *board}
+
+  # Level 4: Connect
+  - {id: AUD-07, name: Finding to CAPA, depth_level: 4, source: *board}
+  - {id: INC-05, name: Incident to CAPA, depth_level: 4, source: *board}
+  - {id: CAPA-07, name: Trend report, depth_level: 4, source: *board}
+  - {id: SRCH-04, name: Breadth across modules, depth_level: 4, source: *board}
+
+  # Level 5: Prevent
+  - {id: INC-04, name: Systemic pattern flagged, depth_level: 5, source: *board}
+  - {id: SRCH-02, name: Regulatory evidence pack, depth_level: 5, source: *board}
+
+  # Trust events: no depth level; they track acceptance, not maturity.
+  - id: X-03
+    name: Trust event (name TBC)
+    source: *board
+    notes: Carries no level; tracks acceptance.
+  - id: DOC-04
+    name: Trust event (name TBC)
+    source: *board
+    notes: Carries no level; tracks acceptance.
