@@ -1,0 +1,496 @@
+<title>Mazlan adoption hub</title>
+<meta name="claude:search" content="A working prototype of the Mazlan Maturity Index for Ideagen, scoring real Gainsight PX usage for IQM Professional users on a 0 to 5 scale. Switch between a person view and an account view, change the expectation profile, and see which axis is holding each person back. Shows the level ladder, two target measures side by side, and an honest panel on what the data cannot yet measure. Like an adoption dashboard or customer success scorecard.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: a fixed measure column; ladder across the top, then a switchable table of people or accounts. */
+:root {
+  --bg: #f4f6f7;
+  --surface: #ffffff;
+  --surface-2: #e9edef;
+  --line: #ccd5d9;
+  --fg: #24303c;
+  --fg-dim: #5c6b78;
+  --fg-faint: #8697a3;
+  --navy: #24303c;
+  --teal: #039db7;
+  --pink: #f90185;
+  --good: #1f7a4d;
+  --warn: #9a6a00;
+  --crit: #b3304a;
+  --rung-0: #b9c4ca;
+  --rung-1: #8aa3ae;
+  --rung-2: #039db7;
+  --rung-3: #1f7a4d;
+  --rung-4: #f90185;
+  --rung-5: #7a2f8f;
+  --display: "Outfit", "Gilroy", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141c22;
+    --surface: #1a242c;
+    --surface-2: #22303a;
+    --line: #35454f;
+    --fg: #e8eef1;
+    --fg-dim: #9fb0bb;
+    --fg-faint: #74868f;
+    --navy: #e8eef1;
+    --teal: #36eeff;
+    --pink: #ff54a4;
+    --good: #4ec98a;
+    --warn: #e0ab3a;
+    --crit: #ff7d96;
+    --rung-0: #44545e;
+    --rung-1: #6b808c;
+    --rung-2: #36eeff;
+    --rung-3: #4ec98a;
+    --rung-4: #ff54a4;
+    --rung-5: #c08ad4;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141c22; --surface: #1a242c; --surface-2: #22303a; --line: #35454f;
+  --fg: #e8eef1; --fg-dim: #9fb0bb; --fg-faint: #74868f; --navy: #e8eef1;
+  --teal: #36eeff; --pink: #ff54a4; --good: #4ec98a; --warn: #e0ab3a; --crit: #ff7d96;
+  --rung-0: #44545e; --rung-1: #6b808c; --rung-2: #36eeff; --rung-3: #4ec98a;
+  --rung-4: #ff54a4; --rung-5: #c08ad4;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.5; }
+.wrap {
+  max-width: 1120px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
+h1 { font-size: 1.85rem; font-weight: 600; letter-spacing: -0.015em; }
+h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 10px; }
+p { margin: 0 0 10px; }
+.eyebrow { font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; color: var(--fg-faint); font-weight: 600; }
+.sub { color: var(--fg-dim); font-size: .9rem; max-width: 68ch; }
+.num { font-variant-numeric: tabular-nums; }
+
+header.top { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; border-bottom: 2px solid var(--navy); padding-bottom: 14px; margin-bottom: 22px; }
+.stamp { font-size: .74rem; color: var(--fg-faint); text-align: right; line-height: 1.7; }
+.stamp b { color: var(--fg-dim); font-weight: 600; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-end; margin-bottom: 24px; }
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.field label { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--fg-faint); font-weight: 600; }
+select { font-family: var(--body); font-size: .9rem; padding: 7px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--fg); min-width: 190px; max-width: 100%; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.seg button { font-family: var(--body); font-size: .88rem; padding: 7px 15px; border: 0; background: var(--surface); color: var(--fg-dim); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--navy); color: var(--bg); font-weight: 600; }
+button:focus-visible, select:focus-visible, tr:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+/* ladder */
+.ladder { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 10px; }
+.rung { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 3px; padding: 11px 11px 13px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.rung .lv { font-family: var(--display); font-size: .7rem; font-weight: 700; letter-spacing: .06em; color: var(--c); text-transform: uppercase; }
+.rung .nm { font-size: .78rem; color: var(--fg-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rung .ct { font-family: var(--display); font-size: 1.6rem; font-weight: 600; line-height: 1.1; }
+.rung .pc { font-size: .72rem; color: var(--fg-faint); }
+.rung.target { box-shadow: inset 0 0 0 1px var(--good); }
+.rung.unmeasured { background: var(--surface-2); }
+.rung.unmeasured .ct { color: var(--fg-faint); }
+
+.measures { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 18px 0 26px; }
+.measure { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--teal); border-radius: 3px; padding: 13px 15px; }
+.measure .v { font-family: var(--display); font-size: 1.9rem; font-weight: 600; line-height: 1; }
+.measure .k { font-size: .8rem; color: var(--fg-dim); margin-top: 3px; }
+.measure .n { font-size: .72rem; color: var(--fg-faint); margin-top: 6px; }
+.measure.flag { border-left-color: var(--crit); }
+
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .85rem; min-width: 760px; }
+th { font-family: var(--display); font-size: .68rem; text-transform: uppercase; letter-spacing: .07em; text-align: left; color: var(--fg-faint); font-weight: 600; padding: 9px 11px; border-bottom: 1px solid var(--line); background: var(--surface-2); white-space: nowrap; }
+td { padding: 8px 11px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: var(--surface-2); }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+.mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .78rem; color: var(--fg-dim); }
+.pill { display: inline-block; font-family: var(--display); font-weight: 700; font-size: .72rem; min-width: 22px; text-align: center; padding: 2px 7px; border-radius: 3px; color: #fff; }
+.chip { display: inline-block; font-size: .7rem; padding: 2px 7px; border-radius: 10px; border: 1px solid var(--line); color: var(--fg-dim); white-space: nowrap; }
+.chip.dep { border-color: var(--pink); color: var(--pink); }
+.chip.freq { border-color: var(--teal); color: var(--teal); }
+.chip.ok { border-color: var(--good); color: var(--good); }
+.acct { max-width: 230px; }
+
+.bar { height: 7px; background: var(--surface-2); border-radius: 4px; overflow: hidden; display: flex; min-width: 90px; }
+.bar i { display: block; height: 100%; }
+
+.note { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--warn); border-radius: 3px; padding: 15px 17px; margin-top: 30px; }
+.note h2 { color: var(--warn); }
+.note ul { margin: 0; padding-left: 18px; color: var(--fg-dim); font-size: .88rem; }
+.note li { margin-bottom: 7px; }
+.note li b { color: var(--fg); font-weight: 600; }
+.foot { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line); font-size: .74rem; color: var(--fg-faint); }
+.sectionhead { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; justify-content: space-between; margin: 30px 0 10px; }
+.count { font-size: .78rem; color: var(--fg-faint); }
+@media (max-width: 640px) { .ladder { grid-template-columns: repeat(3, 1fr); } h1 { font-size: 1.45rem; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Internal use only &middot; prototype</div>
+      <h1>Mazlan adoption hub</h1>
+      <p class="sub">The Mazlan Maturity Index scored against live Gainsight PX usage, for people using Mazlan inside Ideagen Quality Management Professional.</p>
+    </div>
+    <div class="stamp">
+      <div>Window <b>Nov 17 &ndash; Dec 16, 2026</b></div>
+      <div>Index version <b>1.1.0, proposed</b></div>
+      <div>Data pulled <b>Dec 17, 2026</b></div>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="field">
+      <label for="view">View</label>
+      <div class="seg" role="group" aria-label="View">
+        <button id="view" type="button" data-view="person" aria-pressed="true">People</button>
+        <button type="button" data-view="account" aria-pressed="false">Accounts</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="profile">Expectation profile applied to everyone</label>
+      <select id="profile">
+        <option value="user.default" selected>user.default &mdash; Mazlan User, target 3</option>
+        <option value="champion.default">champion.default &mdash; Mazlan Champion, target 4</option>
+        <option value="user.occasional">user.occasional &mdash; occasional end user, target 2</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="acctfilter">Account</label>
+      <select id="acctfilter"><option value="">All accounts</option></select>
+    </div>
+  </div>
+
+  <h2>The level ladder</h2>
+  <div class="ladder" id="ladder"></div>
+  <p class="sub" id="laddernote"></p>
+
+  <div class="measures" id="measures"></div>
+
+  <div class="sectionhead">
+    <h2 id="tabletitle">People</h2>
+    <span class="count" id="tablecount"></span>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead id="thead"></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <h2>What this prototype cannot tell you</h2>
+    <ul>
+      <li><b>Depth is inferred, not measured.</b> Gainsight PX has no event for a golden action. The depth axis here is read from the event names that do exist, by the version 2 use case type rule. Every level above 1 in this prototype rests on that inference.</li>
+      <li><b>One IQMP feature is mis-tagged.</b> &ldquo;Review with Mazlan- Document Record _ ERROR WITH MAPPING&rdquo; carried 13,502 users between June and November 2026 and then stopped. It is excluded from every figure here. If Mazlan adoption in IQMP has been reported from PX before now, this is probably what was counted.</li>
+      <li><b>Nobody is a Champion yet.</b> The Salesforce Mazlan Role field that profiles key off does not exist. The profile selector applies one profile to everyone so you can see what each calibration does, which is not how it will work in production.</li>
+      <li><b>Levels 4 and 5 cannot be reached here.</b> No event anywhere records a reusable prompt or a shared library, so the index holds the recorded level at 3 pending confirmation from a Champion or adoption manager. The ladder shows those two rungs greyed for that reason, not because nobody qualifies.</li>
+      <li><b>Account names are real, people are not named.</b> Person rows carry a truncated PX identifier and nothing else. No name, email or job title is in this page.</li>
+    </ul>
+  </div>
+
+  <div class="foot">
+    Source: <span class="mono">gold.vw_gspx_feature_reporting</span> and <span class="mono">gold.vw_gspx_account_usage_ltm</span>, product key NZPCTJB4JQFT.
+    Definition: <span class="mono">warehouse/registry/maturity_index.yaml</span> v1.1.0.
+    Scoring runs in this page from that definition, so changing the profile re-scores every row rather than looking it up.
+  </div>
+</div>
+
+<script>
+// --- the definition, mirroring warehouse/registry/maturity_index.yaml v1.1.0 -----------------
+const LEVELS = [
+  {n: 0, name: "Not started", measured: true},
+  {n: 1, name: "Starter", measured: true},
+  {n: 2, name: "Explorer", measured: true},
+  {n: 3, name: "Practitioner", measured: true},
+  {n: 4, name: "Builder", measured: false},
+  {n: 5, name: "Multiplier", measured: false}
+];
+const BAND_SETS = {
+  standard: {bands: [[0,0,0],[1,2,1],[3,11,2],[12,17,3],[18,null,5]], lift: 12},
+  occasional: {bands: [[0,0,0],[1,2,2],[3,5,3],[6,11,5],[12,null,5]], lift: 6}
+};
+const PROFILES = {
+  "user.default":      {bandSet: "standard",   target: 3, label: "Mazlan User"},
+  "champion.default":  {bandSet: "standard",   target: 4, label: "Mazlan Champion"},
+  "user.occasional":   {bandSet: "occasional", target: 2, label: "Occasional end user"}
+};
+const SIGN_IN_FLOOR = 1, MAX_LEVEL = 5, CONFIRMATION_HOLD = 3;
+
+function freqCap(days, setName) {
+  for (const [lo, hi, cap] of BAND_SETS[setName].bands) {
+    if (days >= lo && (hi === null || days <= hi)) return cap;
+  }
+  return 0;
+}
+function score(depth, days, profileId) {
+  const p = PROFILES[profileId], set = BAND_SETS[p.bandSet];
+  const cap = freqCap(days, p.bandSet);
+  const lift = (days >= set.lift && depth >= 1) ? 1 : 0;
+  const core = Math.min(depth, cap);
+  const measured = Math.min(MAX_LEVEL, Math.max(days > 0 ? SIGN_IN_FLOOR : 0, core) + lift);
+  const recorded = Math.min(measured, CONFIRMATION_HOLD);
+  let binding;
+  if (measured === 0) binding = "level 0";
+  else if (depth > cap) binding = "frequency";
+  else if (cap > depth) binding = "depth";
+  else binding = "both";
+  return {measured, recorded, cap, lift, binding, target: p.target,
+          atTarget: recorded >= p.target, atPortfolio: recorded >= 3};
+}
+const NEXT_MOVE = {
+  "frequency": "Habit: a scheduled run or a workflow prompt",
+  "depth": "The next use case type, on their own data",
+  "both": "Next use case type, plus a habit prompt",
+  "level 0": "One quick win on their own data"
+};
+
+// --- real data: 50 of the 86 people who used Mazlan inside IQMP in the window ----------------
+const ACCOUNTS = {
+  "0018d00000MlIJqAAN": "South Western Railway (SWR)",
+  "0018d00000MlIwpAAF": "Siemens Energy Transmission Service UK",
+  "0018d00000MlJi9AAF": "Tag Europe Limited",
+  "0018d00000MlD13AAF": "TROX UK Ltd",
+  "0018d00000UufAwAAJ": "LDH (La Doria) Ltd",
+  "0018d00000MlHdCAAV": "Aimia Foods",
+  "0018d00000geaPUAAY": "Dage Precision Industries Ltd",
+  "0018d00000MlYf0AAF": "Rhenus Logistics (Ireland)",
+  "0018d00000Ml7SuAAJ": "City of Edinburgh Council",
+  "f5e6222a-8a07-45cf": "City of Edinburgh Council",
+  "bed78203-b155-4d0f": "City of Edinburgh Council",
+  "0018d00000MlXGXAA3": "Prototal UK",
+  "0018d00000MkzF0AAJ": "REAL Digital International",
+  "001Tw00000Ay49TIAR": "Suniva",
+  "0018d00000MkvzUAAR": "CTS Engines",
+  "0018d00000MlHBiAAN": "Glen Turner Company Ltd",
+  "0018d00000MlGyWAAV": "Hydrasun Ltd",
+  "717ae50c-d904-4a30": "Hydrasun Ltd",
+  "0018d00000MlGPjAAN": "Massy Machinery Ltd",
+  "0018d00000MlZD5AAN": "Fife Council - Compliance Team",
+  "0018d00000MlHq0AAF": "Shell Aviation",
+  "a4ff0125-eb65-4137": "Macron Safety Systems (UK) Ltd",
+  "0018d00000MlJeRAAV": "Kaizen Bioservices",
+  "0018d00000MlLGSAA3": "Latus Group (UK) Ltd",
+  "0018d00000MlLkQAAV": "Farnborough Airport Ltd",
+  "0018d00000MkvqcAAB": "PZ Cussons Ltd",
+  "0018d00000MlZ8XAAV": "Multi-Color Corporation - US",
+  "6c8f885b-aaf9-4df3": "Siemens Energy Transmission Service UK",
+  "e656c05b-9c29-4e96": "Tag Europe Limited",
+  "0018d00000MlHlXAAV": "Legacy of Hope",
+  "0018d00000MlIWJAA3": "Collins Aerospace",
+  "fb45babd-484d-478b": "Great Western Hospitals NHS FT - Radiology",
+  "QP7|Omegas": "Omegas (unresolved)",
+  "unknown|unknown|un": "Unresolved"
+};
+// user ref, account ref, Mazlan active days, distinct Mazlan features, Mazlan events, inferred depth
+const PEOPLE = [
+  ["d4bbb795c5","0018d00000MlIJqAAN",6,8,41,3],
+  ["C6-15-A3-2","0018d00000MlIwpAAF",6,3,24,1],
+  ["EE-47-03-6","0018d00000MlJi9AAF",6,3,49,1],
+  ["B7-CF-2D-1","0018d00000MlD13AAF",5,3,14,1],
+  ["38811ac363","0018d00000UufAwAAJ",4,8,25,4],
+  ["cca569c64e","0018d00000MlHdCAAV",4,1,5,1],
+  ["A0-C0-4C-5","0018d00000MlHdCAAV",4,1,4,1],
+  ["d3823dd9fd","0018d00000geaPUAAY",3,9,43,4],
+  ["e63d91ea9c","0018d00000MlYf0AAF",3,2,6,1],
+  ["FF-DF-EB-C","0018d00000Ml7SuAAJ",3,3,7,1],
+  ["732fb03448","f5e6222a-8a07-45cf",3,3,23,1],
+  ["40996aee83","0018d00000MlXGXAA3",2,8,10,4],
+  ["d9dcae46db","0018d00000MkzF0AAJ",2,3,5,1],
+  ["9F-9E-ED-F","bed78203-b155-4d0f",2,3,6,1],
+  ["c1f0113362","001Tw00000Ay49TIAR",2,5,9,1],
+  ["81-FA-F0-9","bed78203-b155-4d0f",2,3,7,1],
+  ["6a0e30dd47","0018d00000Ml7SuAAJ",2,4,5,1],
+  ["e8b9290603","0018d00000MkvzUAAR",2,3,18,1],
+  ["75362d331a","0018d00000MlD13AAF",2,3,7,1],
+  ["BD-9C-C2-3","0018d00000MlIwpAAF",2,3,9,1],
+  ["d1b902bb76","0018d00000MlHBiAAN",2,3,6,1],
+  ["ccf1c0bde0","unknown|unknown|un",2,5,7,1],
+  ["43-9C-DA-A","0018d00000MlGyWAAV",2,3,9,1],
+  ["02-07-2B-0","unknown|unknown|un",2,2,4,1],
+  ["fa35cd5f2e","0018d00000MlGPjAAN",2,5,7,1],
+  ["0ac709f032","0018d00000MlZD5AAN",2,3,5,1],
+  ["A9-77-15-D","0018d00000MlIwpAAF",2,3,6,1],
+  ["ccf1c0bde0","fb45babd-484d-478b",2,2,6,1],
+  ["04-02-DD-D","0018d00000geaPUAAY",2,3,5,1],
+  ["50df9ae816","0018d00000MlHq0AAF",1,12,79,4],
+  ["4F-B7-C9-1","a4ff0125-eb65-4137",1,3,3,4],
+  ["AA-C3-63-9","0018d00000MlJeRAAV",1,4,20,4],
+  ["df0bbbc977","0018d00000MlLGSAA3",1,3,3,4],
+  ["bd8c44a767","0018d00000MlLkQAAV",1,3,3,4],
+  ["43-04-B9-1","0018d00000geaPUAAY",1,3,3,4],
+  ["8b5373a38c","0018d00000MlYf0AAF",1,4,4,3],
+  ["C3-D0-E0-0","0018d00000MkvqcAAB",1,4,4,3],
+  ["E1-16-7D-D","0018d00000MkvqcAAB",1,4,12,3],
+  ["3D-82-CD-E","0018d00000MlGyWAAV",1,4,4,3],
+  ["17d8995046","0018d00000MlLkQAAV",1,6,6,3],
+  ["579249eddb","QP7|Omegas",1,1,1,2],
+  ["53-A1-C1-0","0018d00000MlZ8XAAV",1,2,2,1],
+  ["374d0277b7","6c8f885b-aaf9-4df3",1,1,1,1],
+  ["25-08-80-8","e656c05b-9c29-4e96",1,2,6,1],
+  ["91-AC-C0-7","717ae50c-d904-4a30",1,3,3,1],
+  ["32-3A-EA-7","0018d00000MkzF0AAJ",1,2,2,1],
+  ["F8-A7-ED-C","0018d00000MlGyWAAV",1,3,3,1],
+  ["aa99edc8d1","0018d00000MlHlXAAV",1,3,3,1],
+  ["25ebb8bc91","0018d00000MlJi9AAF",1,3,3,1],
+  ["eab104c784","0018d00000MlIWJAA3",1,3,3,1]
+];
+const IQMP_ACTIVE = 27956, MAZLAN_IN_IQMP = 86, ACCOUNTS_WITH_USE = 65;
+
+// --- state ----------------------------------------------------------------------------------
+let state = {view: "person", profile: "user.default", account: ""};
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const acctName = (ref) => ACCOUNTS[ref] || "Unresolved";
+
+function rows() {
+  return PEOPLE
+    .filter(p => !state.account || acctName(p[1]) === state.account)
+    .map(p => ({ref: p[0], acct: acctName(p[1]), days: p[2], features: p[3], events: p[4], depth: p[5],
+                ...score(p[5], p[2], state.profile)}));
+}
+
+function renderLadder(rs) {
+  const counts = [0,0,0,0,0,0];
+  rs.forEach(r => counts[r.recorded]++);
+  const notStarted = state.account ? null : IQMP_ACTIVE - MAZLAN_IN_IQMP;
+  const target = PROFILES[state.profile].target;
+  $("#ladder").innerHTML = LEVELS.map(l => {
+    const shown = l.n === 0 && notStarted !== null ? notStarted : counts[l.n];
+    const denom = l.n === 0 && notStarted !== null ? IQMP_ACTIVE : rs.length;
+    const pc = denom ? Math.round(shown / denom * 1000) / 10 : 0;
+    const of = (l.n === 0 && notStarted !== null) ? "of IQMP" : "of scored";
+    return `<div class="rung${l.n === target ? " target" : ""}${l.measured ? "" : " unmeasured"}" style="--c: var(--rung-${l.n})">
+      <span class="lv">Level ${l.n}</span>
+      <span class="nm">${l.name}</span>
+      <span class="ct num">${shown.toLocaleString()}</span>
+      <span class="pc"><span class="num">${pc}%</span> ${l.measured ? of : "&middot; held at 3"}</span>
+    </div>`;
+  }).join("");
+  $("#laddernote").textContent = state.account
+    ? `Level 0 is left out when one account is selected: the prototype cannot see how many of that account's IQMP users have never opened Mazlan.`
+    : `Level 0 counts the ${notStarted.toLocaleString()} IQMP users active in the window who did not open Mazlan at all. Levels 1 to 3 are scored from the ${MAZLAN_IN_IQMP} who did, of whom ${PEOPLE.length} are shown here. Levels 4 and 5 are greyed because no usage signal for them exists yet.`;
+}
+
+function renderMeasures(rs) {
+  const p = PROFILES[state.profile];
+  const atTarget = rs.filter(r => r.atTarget).length;
+  const atPortfolio = rs.filter(r => r.atPortfolio).length;
+  const depthBound = rs.filter(r => r.binding === "depth").length;
+  const freqBound = rs.filter(r => r.binding === "frequency").length;
+  const pct = (n) => rs.length ? Math.round(n / rs.length * 100) : 0;
+  const reach = state.account ? rs.length : IQMP_ACTIVE;
+  $("#measures").innerHTML = `
+    <div class="measure flag">
+      <div class="v num">${(MAZLAN_IN_IQMP / reach * 100).toFixed(1)}%</div>
+      <div class="k">Reach inside IQMP</div>
+      <div class="n">${MAZLAN_IN_IQMP} of ${reach.toLocaleString()} active IQMP users opened Mazlan in 30 days.</div>
+    </div>
+    <div class="measure flag">
+      <div class="v num">${pct(atPortfolio)}%</div>
+      <div class="k">At the portfolio target, level 3 or above</div>
+      <div class="n">${atPortfolio} of ${rs.length} scored. Ideagen's goal for everyone.</div>
+    </div>
+    <div class="measure">
+      <div class="v num">${pct(atTarget)}%</div>
+      <div class="k">At their own profile target, level ${p.target}</div>
+      <div class="n">${atTarget} of ${rs.length} on ${esc(p.label)}. The measure Autopilot works to.</div>
+    </div>
+    <div class="measure">
+      <div class="v num">${pct(depthBound)}%</div>
+      <div class="k">Held back by depth</div>
+      <div class="n">${depthBound} people. Frequency allows more than their work asks for.</div>
+    </div>
+    <div class="measure">
+      <div class="v num">${pct(freqBound)}%</div>
+      <div class="k">Held back by frequency</div>
+      <div class="n">${freqBound} people. They go deep, just not often.</div>
+    </div>`;
+}
+
+function pill(n) {
+  return `<span class="pill" style="background: var(--rung-${n})">${n}</span>`;
+}
+
+function renderPeople(rs) {
+  $("#thead").innerHTML = `<tr><th>Person</th><th class="acct">Account</th><th class="r">Active days</th>
+    <th class="r">Depth</th><th class="r">Freq cap</th><th class="r">Level</th><th>Against target</th><th>Holding them back</th><th>Next move</th></tr>`;
+  $("#tbody").innerHTML = rs.map(r => `<tr>
+    <td class="mono">${esc(r.ref)}</td>
+    <td class="acct">${esc(r.acct)}</td>
+    <td class="r num">${r.days}</td>
+    <td class="r num">${r.depth}</td>
+    <td class="r num">${r.cap}</td>
+    <td class="r">${pill(r.recorded)}</td>
+    <td>${r.atTarget ? '<span class="chip ok">At target</span>' : `<span class="chip">${r.target - r.recorded} below</span>`}</td>
+    <td><span class="chip ${r.binding === "depth" ? "dep" : r.binding === "frequency" ? "freq" : ""}">${r.binding}</span></td>
+    <td>${r.atTarget ? "<span style='color:var(--fg-faint)'>Nothing. Recognise, do not nudge.</span>" : esc(NEXT_MOVE[r.binding])}</td>
+  </tr>`).join("");
+  $("#tabletitle").textContent = "People";
+  $("#tablecount").textContent = `${rs.length} of ${MAZLAN_IN_IQMP} people who opened Mazlan inside IQMP in the window`;
+}
+
+function renderAccounts(rs) {
+  const map = new Map();
+  rs.forEach(r => {
+    if (!map.has(r.acct)) map.set(r.acct, {name: r.acct, users: [], levels: [0,0,0,0,0,0]});
+    const a = map.get(r.acct);
+    a.users.push(r);
+    a.levels[r.recorded]++;
+  });
+  const accts = [...map.values()].map(a => {
+    const best = Math.max(...a.users.map(u => u.recorded));
+    const atT = a.users.filter(u => u.atTarget).length;
+    return {...a, best, atT, avg: a.users.reduce((s, u) => s + u.recorded, 0) / a.users.length,
+            days: Math.max(...a.users.map(u => u.days))};
+  }).sort((a, b) => b.users.length - a.users.length || b.best - a.best);
+  $("#thead").innerHTML = `<tr><th>Account</th><th class="r">Mazlan users</th><th class="r">Best level</th>
+    <th class="r">Average level</th><th>Spread</th><th class="r">At target</th><th>Account stage read</th></tr>`;
+  $("#tbody").innerHTML = accts.map(a => {
+    const total = a.users.length;
+    const bar = a.levels.map((c, i) => c ? `<i style="width:${c / total * 100}%; background: var(--rung-${i})" title="Level ${i}: ${c}"></i>` : "").join("");
+    const stage = a.best >= 3 ? "Habit forming, one person deep" : a.best >= 2 ? "Activating" : "Trying";
+    return `<tr>
+      <td class="acct">${esc(a.name)}</td>
+      <td class="r num">${total}</td>
+      <td class="r">${pill(a.best)}</td>
+      <td class="r num">${a.avg.toFixed(1)}</td>
+      <td><span class="bar">${bar}</span></td>
+      <td class="r num">${a.atT}</td>
+      <td><span class="chip">${stage}</span></td>
+    </tr>`;
+  }).join("");
+  $("#tabletitle").textContent = "Accounts";
+  $("#tablecount").textContent = `${accts.length} accounts in this sample, of ${ACCOUNTS_WITH_USE} with any Mazlan use`;
+}
+
+function render() {
+  const rs = rows();
+  renderLadder(rs);
+  renderMeasures(rs);
+  if (state.view === "person") renderPeople(rs); else renderAccounts(rs);
+}
+
+// --- wiring ---------------------------------------------------------------------------------
+const names = [...new Set(PEOPLE.map(p => acctName(p[1])))].sort();
+$("#acctfilter").insertAdjacentHTML("beforeend",
+  names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join(""));
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+  state.view = b.dataset.view;
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  render();
+}));
+$("#profile").addEventListener("change", e => { state.profile = e.target.value; render(); });
+$("#acctfilter").addEventListener("change", e => { state.account = e.target.value; render(); });
+render();
+</script>
