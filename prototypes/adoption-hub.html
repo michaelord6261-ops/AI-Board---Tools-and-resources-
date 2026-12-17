@@ -1,53 +1,23 @@
 <title>Mazlan adoption hub</title>
-<meta name="claude:search" content="A working prototype of the Mazlan Maturity Index for Ideagen, scoring real Gainsight PX usage for IQM Professional users on a 0 to 5 scale. Switch between a person view and an account view, change the expectation profile, and see which axis is holding each person back. Shows the level ladder, two target measures side by side, and an honest panel on what the data cannot yet measure. Like an adoption dashboard or customer success scorecard.">
+<meta name="claude:search" content="A working prototype of the Mazlan Maturity Index for Ideagen, scoring real conversation data for IQMP Unified Management accounts on a 0 to 5 scale. Shows the level ladder, the work types behind each level, named capabilities, and an account table with weeks active, depth, stage, tier and ARR. Switch between a 30 and 90 day window and change the expectation profile. Like an adoption dashboard or customer success scorecard.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* Layout: a fixed measure column; ladder across the top, then a switchable table of people or accounts. */
+/* Layout: ladder across the top, measures beneath, then account detail with the work-type evidence. */
 :root {
-  --bg: #f4f6f7;
-  --surface: #ffffff;
-  --surface-2: #e9edef;
-  --line: #ccd5d9;
-  --fg: #24303c;
-  --fg-dim: #5c6b78;
-  --fg-faint: #8697a3;
-  --navy: #24303c;
-  --teal: #039db7;
-  --pink: #f90185;
-  --good: #1f7a4d;
-  --warn: #9a6a00;
-  --crit: #b3304a;
-  --rung-0: #b9c4ca;
-  --rung-1: #8aa3ae;
-  --rung-2: #039db7;
-  --rung-3: #1f7a4d;
-  --rung-4: #f90185;
-  --rung-5: #7a2f8f;
+  --bg: #f4f6f7; --surface: #ffffff; --surface-2: #e9edef; --line: #ccd5d9;
+  --fg: #24303c; --fg-dim: #5c6b78; --fg-faint: #8697a3; --navy: #24303c;
+  --teal: #039db7; --pink: #f90185; --good: #1f7a4d; --warn: #9a6a00; --crit: #b3304a;
+  --rung-0: #b9c4ca; --rung-1: #8aa3ae; --rung-2: #039db7; --rung-3: #1f7a4d; --rung-4: #f90185; --rung-5: #7a2f8f;
   --display: "Outfit", "Gilroy", system-ui, sans-serif;
   --body: "Inter", system-ui, -apple-system, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #141c22;
-    --surface: #1a242c;
-    --surface-2: #22303a;
-    --line: #35454f;
-    --fg: #e8eef1;
-    --fg-dim: #9fb0bb;
-    --fg-faint: #74868f;
-    --navy: #e8eef1;
-    --teal: #36eeff;
-    --pink: #ff54a4;
-    --good: #4ec98a;
-    --warn: #e0ab3a;
-    --crit: #ff7d96;
-    --rung-0: #44545e;
-    --rung-1: #6b808c;
-    --rung-2: #36eeff;
-    --rung-3: #4ec98a;
-    --rung-4: #ff54a4;
-    --rung-5: #c08ad4;
+    --bg: #141c22; --surface: #1a242c; --surface-2: #22303a; --line: #35454f;
+    --fg: #e8eef1; --fg-dim: #9fb0bb; --fg-faint: #74868f; --navy: #e8eef1;
+    --teal: #36eeff; --pink: #ff54a4; --good: #4ec98a; --warn: #e0ab3a; --crit: #ff7d96;
+    --rung-0: #44545e; --rung-1: #6b808c; --rung-2: #36eeff; --rung-3: #4ec98a; --rung-4: #ff54a4; --rung-5: #c08ad4;
     color-scheme: dark;
   }
 }
@@ -55,40 +25,40 @@
   --bg: #141c22; --surface: #1a242c; --surface-2: #22303a; --line: #35454f;
   --fg: #e8eef1; --fg-dim: #9fb0bb; --fg-faint: #74868f; --navy: #e8eef1;
   --teal: #36eeff; --pink: #ff54a4; --good: #4ec98a; --warn: #e0ab3a; --crit: #ff7d96;
-  --rung-0: #44545e; --rung-1: #6b808c; --rung-2: #36eeff; --rung-3: #4ec98a;
-  --rung-4: #ff54a4; --rung-5: #c08ad4;
+  --rung-0: #44545e; --rung-1: #6b808c; --rung-2: #36eeff; --rung-3: #4ec98a; --rung-4: #ff54a4; --rung-5: #c08ad4;
   color-scheme: dark;
 }
-
 body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.5; }
-.wrap {
-  max-width: 1120px; margin: 0 auto;
+.wrap { max-width: 1140px; margin: 0 auto;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 28px 56px;
-}
+  padding-block: 28px 56px; }
 h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
 h1 { font-size: 1.85rem; font-weight: 600; letter-spacing: -0.015em; }
-h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 10px; }
+h2 { font-size: 1.1rem; font-weight: 600; }
 p { margin: 0 0 10px; }
 .eyebrow { font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; color: var(--fg-faint); font-weight: 600; }
-.sub { color: var(--fg-dim); font-size: .9rem; max-width: 68ch; }
+.sub { color: var(--fg-dim); font-size: .9rem; max-width: 72ch; }
 .num { font-variant-numeric: tabular-nums; }
-
-header.top { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; border-bottom: 2px solid var(--navy); padding-bottom: 14px; margin-bottom: 22px; }
+header.top { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; border-bottom: 2px solid var(--navy); padding-bottom: 14px; margin-bottom: 20px; }
 .stamp { font-size: .74rem; color: var(--fg-faint); text-align: right; line-height: 1.7; }
 .stamp b { color: var(--fg-dim); font-weight: 600; }
-
-.controls { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-end; margin-bottom: 24px; }
+.controls { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-end; margin-bottom: 22px; }
 .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .field label { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--fg-faint); font-weight: 600; }
-select { font-family: var(--body); font-size: .9rem; padding: 7px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--fg); min-width: 190px; max-width: 100%; }
+select { font-family: var(--body); font-size: .9rem; padding: 7px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--fg); min-width: 200px; max-width: 100%; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
 .seg button { font-family: var(--body); font-size: .88rem; padding: 7px 15px; border: 0; background: var(--surface); color: var(--fg-dim); cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--navy); color: var(--bg); font-weight: 600; }
-button:focus-visible, select:focus-visible, tr:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
-
-/* ladder */
+button:focus-visible, select:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.banner { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--warn); border-radius: 3px; padding: 11px 15px; margin-bottom: 22px; font-size: .85rem; color: var(--fg-dim); }
+.banner b { color: var(--fg); font-weight: 600; }
+.base { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 3px; overflow: hidden; margin-bottom: 26px; }
+.base div { background: var(--surface); padding: 11px 13px; min-width: 0; }
+.base .v { font-family: var(--display); font-size: 1.5rem; font-weight: 600; line-height: 1.1; }
+.base .k { font-size: .72rem; color: var(--fg-faint); margin-top: 2px; }
+.base .d { font-size: .7rem; margin-top: 3px; }
+.up { color: var(--good); } .down { color: var(--crit); }
 .ladder { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 10px; }
 .rung { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 3px; padding: 11px 11px 13px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .rung .lv { font-family: var(--display); font-size: .7rem; font-weight: 700; letter-spacing: .06em; color: var(--c); text-transform: uppercase; }
@@ -98,40 +68,42 @@ button:focus-visible, select:focus-visible, tr:focus-visible { outline: 2px soli
 .rung.target { box-shadow: inset 0 0 0 1px var(--good); }
 .rung.unmeasured { background: var(--surface-2); }
 .rung.unmeasured .ct { color: var(--fg-faint); }
-
-.measures { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 18px 0 26px; }
+.measures { display: grid; grid-template-columns: repeat(auto-fit, minmax(228px, 1fr)); gap: 12px; margin: 18px 0 8px; }
 .measure { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--teal); border-radius: 3px; padding: 13px 15px; }
 .measure .v { font-family: var(--display); font-size: 1.9rem; font-weight: 600; line-height: 1; }
 .measure .k { font-size: .8rem; color: var(--fg-dim); margin-top: 3px; }
 .measure .n { font-size: .72rem; color: var(--fg-faint); margin-top: 6px; }
 .measure.flag { border-left-color: var(--crit); }
-
+.measure.ok { border-left-color: var(--good); }
 .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); }
-table { border-collapse: collapse; width: 100%; font-size: .85rem; min-width: 760px; }
+table { border-collapse: collapse; width: 100%; font-size: .85rem; min-width: 1150px; }
 th { font-family: var(--display); font-size: .68rem; text-transform: uppercase; letter-spacing: .07em; text-align: left; color: var(--fg-faint); font-weight: 600; padding: 9px 11px; border-bottom: 1px solid var(--line); background: var(--surface-2); white-space: nowrap; }
 td { padding: 8px 11px; border-bottom: 1px solid var(--line); vertical-align: top; }
 tbody tr:last-child td { border-bottom: 0; }
 tbody tr:hover { background: var(--surface-2); }
 td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
-.mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .78rem; color: var(--fg-dim); }
 .pill { display: inline-block; font-family: var(--display); font-weight: 700; font-size: .72rem; min-width: 22px; text-align: center; padding: 2px 7px; border-radius: 3px; color: #fff; }
 .chip { display: inline-block; font-size: .7rem; padding: 2px 7px; border-radius: 10px; border: 1px solid var(--line); color: var(--fg-dim); white-space: nowrap; }
 .chip.dep { border-color: var(--pink); color: var(--pink); }
 .chip.freq { border-color: var(--teal); color: var(--teal); }
 .chip.ok { border-color: var(--good); color: var(--good); }
-.acct { max-width: 230px; }
-
-.bar { height: 7px; background: var(--surface-2); border-radius: 4px; overflow: hidden; display: flex; min-width: 90px; }
-.bar i { display: block; height: 100%; }
-
-.note { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--warn); border-radius: 3px; padding: 15px 17px; margin-top: 30px; }
-.note h2 { color: var(--warn); }
+.chip + .chip { margin-left: 3px; }
+.acct { max-width: 215px; }
+#atbody tr td:last-child, #athead th:last-child { min-width: 168px; }
+#atbody tr td:nth-child(10) { min-width: 128px; }
+.wk { display: inline-flex; gap: 2px; vertical-align: middle; margin-left: 5px; }
+.wk i { width: 6px; height: 12px; background: var(--surface-2); border-radius: 1px; display: block; }
+.wk i.on { background: var(--teal); }
+.sectionhead { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; justify-content: space-between; margin: 32px 0 10px; }
+.count { font-size: .78rem; color: var(--fg-faint); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 18px; }
+.note { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--warn); border-radius: 3px; padding: 15px 17px; margin-top: 32px; }
+.note h2 { color: var(--warn); margin-bottom: 10px; }
 .note ul { margin: 0; padding-left: 18px; color: var(--fg-dim); font-size: .88rem; }
 .note li { margin-bottom: 7px; }
 .note li b { color: var(--fg); font-weight: 600; }
 .foot { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line); font-size: .74rem; color: var(--fg-faint); }
-.sectionhead { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; justify-content: space-between; margin: 30px 0 10px; }
-.count { font-size: .78rem; color: var(--fg-faint); }
+.mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .78rem; }
 @media (max-width: 640px) { .ladder { grid-template-columns: repeat(3, 1fr); } h1 { font-size: 1.45rem; } }
 </style>
 
@@ -140,25 +112,29 @@ td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
     <div>
       <div class="eyebrow">Internal use only &middot; prototype</div>
       <h1>Mazlan adoption hub</h1>
-      <p class="sub">The Mazlan Maturity Index scored against live Gainsight PX usage, for people using Mazlan inside Ideagen Quality Management Professional.</p>
+      <p class="sub">The Mazlan Maturity Index scored against conversation data for IQMP Unified Management, the in-product connected agent.</p>
     </div>
     <div class="stamp">
-      <div>Window <b>Nov 17 &ndash; Dec 16, 2026</b></div>
-      <div>Index version <b>1.1.0, proposed</b></div>
-      <div>Data pulled <b>Dec 17, 2026</b></div>
+      <div>Window <b id="winlabel"></b></div>
+      <div>Index <b>v1.2 proposed, weeks-based</b></div>
+      <div>Data built <b>December 15, 2026</b></div>
     </div>
   </header>
 
+  <div class="banner">
+    <b>Scored on weeks, not days.</b> Index v1.1 bands frequency in active days. This source counts active weeks, which cannot be converted without inventing a distribution, so the page applies the proposed v1.2 weeks bands shown in the frequency table below. The formula, the sign-in floor, the habit lift and the confirmation gate are unchanged from v1.1.
+  </div>
+
   <div class="controls">
     <div class="field">
-      <label for="view">View</label>
-      <div class="seg" role="group" aria-label="View">
-        <button id="view" type="button" data-view="person" aria-pressed="true">People</button>
-        <button type="button" data-view="account" aria-pressed="false">Accounts</button>
+      <label>Window</label>
+      <div class="seg" role="group" aria-label="Window">
+        <button type="button" data-win="30d" aria-pressed="true">30 days</button>
+        <button type="button" data-win="90d" aria-pressed="false">90 days</button>
       </div>
     </div>
     <div class="field">
-      <label for="profile">Expectation profile applied to everyone</label>
+      <label for="profile">Expectation profile applied to every account</label>
       <select id="profile">
         <option value="user.default" selected>user.default &mdash; Mazlan User, target 3</option>
         <option value="champion.default">champion.default &mdash; Mazlan Champion, target 4</option>
@@ -166,48 +142,84 @@ td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
       </select>
     </div>
     <div class="field">
-      <label for="acctfilter">Account</label>
-      <select id="acctfilter"><option value="">All accounts</option></select>
+      <label for="stagef">Account stage</label>
+      <select id="stagef">
+        <option value="">All stages</option>
+        <option value="Embedded">Embedded</option>
+        <option value="Repeating">Repeating</option>
+        <option value="Trying">Trying</option>
+      </select>
     </div>
   </div>
 
-  <h2>The level ladder</h2>
+  <h2>Where the agent is being used</h2>
+  <div class="base" id="base"></div>
+
+  <h2>The level ladder, by account</h2>
   <div class="ladder" id="ladder"></div>
   <p class="sub" id="laddernote"></p>
 
   <div class="measures" id="measures"></div>
 
   <div class="sectionhead">
-    <h2 id="tabletitle">People</h2>
-    <span class="count" id="tablecount"></span>
+    <h2>Accounts</h2>
+    <span class="count" id="acctcount"></span>
   </div>
   <div class="tablewrap">
-    <table>
-      <thead id="thead"></thead>
-      <tbody id="tbody"></tbody>
-    </table>
+    <table><thead id="athead"></thead><tbody id="atbody"></tbody></table>
   </div>
+
+  <div class="two">
+    <div>
+      <div class="sectionhead"><h2>What the work is, and the level it earns</h2></div>
+      <div class="tablewrap">
+        <table style="min-width:0"><thead id="wthead"></thead><tbody id="wtbody"></tbody></table>
+      </div>
+      <p class="sub" style="margin-top:8px">Depth for an account is the highest level in its work mix. This replaces the inference the previous version made from Gainsight PX event names.</p>
+    </div>
+    <div>
+      <div class="sectionhead"><h2>Frequency bands, v1.2 proposed</h2></div>
+      <div class="tablewrap">
+        <table style="min-width:0"><thead id="fbhead"></thead><tbody id="fbbody"></tbody></table>
+      </div>
+      <p class="sub" style="margin-top:8px">Bands are set on the share of weeks in the window an account was active, so the same set works for both windows. The habit lift triggers at half the weeks.</p>
+    </div>
+  </div>
+
+  <div class="sectionhead">
+    <h2>Named capabilities</h2>
+    <span class="count" id="capcount"></span>
+  </div>
+  <div class="tablewrap">
+    <table><thead id="cthead"></thead><tbody id="ctbody"></tbody></table>
+  </div>
+
+  <div class="sectionhead"><h2>Signals the index needs and now has</h2></div>
+  <div class="measures" id="signals"></div>
 
   <div class="note">
     <h2>What this prototype cannot tell you</h2>
     <ul>
-      <li><b>Depth is inferred, not measured.</b> Gainsight PX has no event for a golden action. The depth axis here is read from the event names that do exist, by the version 2 use case type rule. Every level above 1 in this prototype rests on that inference.</li>
-      <li><b>One IQMP feature is mis-tagged.</b> &ldquo;Review with Mazlan- Document Record _ ERROR WITH MAPPING&rdquo; carried 13,502 users between June and November 2026 and then stopped. It is excluded from every figure here. If Mazlan adoption in IQMP has been reported from PX before now, this is probably what was counted.</li>
-      <li><b>Nobody is a Champion yet.</b> The Salesforce Mazlan Role field that profiles key off does not exist. The profile selector applies one profile to everyone so you can see what each calibration does, which is not how it will work in production.</li>
-      <li><b>Levels 4 and 5 cannot be reached here.</b> No event anywhere records a reusable prompt or a shared library, so the index holds the recorded level at 3 pending confirmation from a Champion or adoption manager. The ladder shows those two rungs greyed for that reason, not because nobody qualifies.</li>
-      <li><b>Account names are real, people are not named.</b> Person rows carry a truncated PX identifier and nothing else. No name, email or job title is in this page.</li>
+      <li><b>There are no per-person rows in this source.</b> It carries accounts, not people, so the ladder counts accounts and the person view is gone. Person-level maturity, which is what the index is actually for, needs a per-user feed. The source reports <span id="userbase"></span>, their average active days and the share active on more than one day, and nothing that attributes a level to any one of them.</li>
+      <li><b>Levels 4 and 5 are still unreachable.</b> Nothing here records a reusable prompt or a shared library, so the confirmation gate still holds every account at 3. Those two rungs are greyed for that reason.</li>
+      <li><b>Nobody is a Champion yet.</b> The Salesforce Mazlan Role field profiles key off does not exist, so the selector applies one profile to every account. The source does carry a champion count per account, which is the field to wire next.</li>
+      <li><b>The work-type to level mapping is ours, not Product's.</b> Four work types appear in this data and the levels assigned to them are the version 2 proposal, unconfirmed. "Draft a document" at level 2 rather than 3 is the call most likely to be wrong.</li>
+      <li><b>Thirteen internal Ideagen users are in the base counts</b> and are not separated out of the customer figures here.</li>
+      <li><b>Success Plan labels are the retired ones.</b> The source reads them from Salesforce <span class="mono">csp_type_c</span>, which still holds Standard and Premier. Those names were retired in October 2026 in favour of the Basic, Member and Partner Success Plans. Shown as supplied rather than silently remapped.</li>
     </ul>
   </div>
 
   <div class="foot">
-    Source: <span class="mono">gold.vw_gspx_feature_reporting</span> and <span class="mono">gold.vw_gspx_account_usage_ltm</span>, product key NZPCTJB4JQFT.
-    Definition: <span class="mono">warehouse/registry/maturity_index.yaml</span> v1.1.0.
-    Scoring runs in this page from that definition, so changing the profile re-scores every row rather than looking it up.
+    Source: the IQMP Unified Management slice of the usage artefact built December 15, 2026, covering <span id="srcspan"></span>. Tool-level detail from October 12, 2026. ARR is whole-account across all products from <span class="mono">gold.vw_arr_snowball</span>.
+    Definition: <span class="mono">warehouse/registry/maturity_index.yaml</span>, formula unchanged from v1.1.0, frequency bands proposed as v1.2.
+    Every figure on this page comes from that source. Nothing is modelled or filled in.
   </div>
 </div>
 
 <script>
-// --- the definition, mirroring warehouse/registry/maturity_index.yaml v1.1.0 -----------------
+const DATA = {"built":"2026-12-15","windows":{"30d":{"from":"14 Nov 2026","to":"13 Dec 2026","label":"Last 30 days"},"90d":{"from":"15 Sep 2026","to":"13 Dec 2026","label":"Last 90 days"},"all":{"from":"1 Apr 2026","to":"13 Dec 2026","label":"Since April"}},"work_types":["Draft a document","Analyse root cause or risk","Create or update a record","Reports and insights","Regulations and guidance","Product help","Find a record","General conversation"],"name":"IQMP \u00b7 Unified Management","30d":{"base":{"customers":26,"users":39,"turns":420,"convs":110,"internal_users":13,"active_days_per_user":2.08,"multi_day_users":0.4103,"msgs_per_conv":3.24,"analysed_convs":92},"work_types":[{"label":"Find a record","turns":235,"users":29,"share":0.5595,"custs":21},{"label":"Create or update a record","turns":132,"users":24,"share":0.3143,"custs":17},{"label":"Draft a document","turns":42,"users":8,"share":0.1,"custs":6},{"label":"Analyse root cause or risk","turns":11,"users":2,"share":0.0262,"custs":2}],"capabilities":[{"label":"Triage","turns":43,"users":22,"custs":16,"type":"Find a record"},{"label":"Recording document reviews","turns":27,"users":15,"custs":13,"type":"Create or update a record"},{"label":"Searching CAPAs","turns":82,"users":13,"custs":10,"type":"Find a record"},{"label":"Audit search","turns":61,"users":9,"custs":8,"type":"Find a record"},{"label":"Drafting documents and artefacts","turns":35,"users":6,"custs":4,"type":"Draft a document"},{"label":"Creating CAPAs","turns":59,"users":3,"custs":3,"type":"Create or update a record"},{"label":"Audit checklist search","turns":38,"users":3,"custs":2,"type":"Find a record"},{"label":"Audit confirm briefing","turns":18,"users":3,"custs":3,"type":"Create or update a record"},{"label":"Audit accept review","turns":4,"users":3,"custs":1,"type":"Create or update a record"},{"label":"Audit creation","turns":13,"users":2,"custs":2,"type":"Create or update a record"},{"label":"CAPA root cause","turns":11,"users":2,"custs":2,"type":"Analyse root cause or risk"},{"label":"Slide decks","turns":7,"users":2,"custs":2,"type":"Draft a document"},{"label":"Occurrence creation","turns":7,"users":2,"custs":2,"type":"Create or update a record"},{"label":"Occurrence search","turns":4,"users":2,"custs":2,"type":"Find a record"}],"capabilities_more":4,"agent_did":[{"label":"Search","turns":206,"users":33,"custs":21,"share":0.4905},{"label":"Answered directly","turns":122,"users":28,"custs":21,"share":0.2905},{"label":"Create","turns":75,"users":4,"custs":3,"share":0.1786},{"label":"Visualise","turns":67,"users":13,"custs":9,"share":0.1595},{"label":"Knowledge lookup","turns":8,"users":3,"custs":2,"share":0.019},{"label":"Edit","turns":1,"users":1,"custs":1,"share":0.0024}],"changed":{"custs":4,"users":5},"top":{"users":2,"of":39,"turn_share":0.2619,"custs":2,"days":6.0,"rest_days":1.86,"turns_per_user":55.0,"rest_turns_per_user":8.38},"tools":{"turns":420,"tooled":298,"multi_tool":79,"per_turn":1.42,"convs":110,"multi_turn":69,"act_after_find":11},"multi":{"convs":32,"of":92,"custs":13,"users":20},"quality":{"scored":36,"of":92,"dims":{"conversational_continuity":7.36,"factual_and_domain_accuracy":6.19,"intent_recognition":7.94,"response_quality":7.31,"safety_compliance_and_reliability":6.64,"task_completion":6.44},"by_type":[{"label":"Find a record","n":23,"task":6.61},{"label":"Create or update a record","n":7,"task":6.43},{"label":"Draft a document","n":4,"task":5.0},{"label":"Analyse root cause or risk","n":2,"task":7.5}]},"retention":{"cohort":0,"back":0,"rate":null,"acohort":0,"aback":0,"arate":null},"asked_about":[{"label":"Documents, SOPs and procedures","convs":25,"users":21,"custs":16,"other":false},{"label":"A specific record by its number","convs":13,"users":12,"custs":10,"other":false},{"label":"How to use IQMP","convs":11,"users":10,"custs":8,"other":false},{"label":"Audits and inspections","convs":22,"users":11,"custs":8,"other":false},{"label":"My assigned and overdue work","convs":9,"users":7,"custs":6,"other":false},{"label":"CAPAs and corrective actions","convs":8,"users":6,"custs":6,"other":false},{"label":"Incidents and non-conformances","convs":16,"users":8,"custs":6,"other":false},{"label":"Other searches","convs":7,"users":6,"custs":6,"other":true},{"label":"Didn't search (a question or a draft)","convs":12,"users":6,"custs":5,"other":true}],"stages":{"Embedded":{"custs":4,"turns":290,"mix":[{"label":"Find a record","share":0.5345},{"label":"Create or update a record","share":0.369},{"label":"Draft a document","share":0.0655},{"label":"Analyse root cause or risk","share":0.031}]},"Repeating":{"custs":6,"turns":68,"mix":[{"label":"Find a record","share":0.7206},{"label":"Draft a document","share":0.1765},{"label":"Create or update a record","share":0.1029}]},"Trying":{"custs":16,"turns":62,"mix":[{"label":"Find a record","share":0.5},{"label":"Create or update a record","share":0.2903},{"label":"Draft a document","share":0.1774},{"label":"Analyse root cause or risk","share":0.0323}]}},"stage_rule":{"embedded_weeks":3,"embedded_users":3,"embedded_reach":0.2,"min_users":2,"repeating_weeks":2,"custom":false,"home":false},"weeks_in_window":5,"arr":{"total":693204,"priced":23,"of":26,"name_matched":5,"by_stage":{"Embedded":{"total":149495,"priced":4,"of":4,"name_matched":1},"Repeating":{"total":217592,"priced":6,"of":6,"name_matched":0},"Trying":{"total":326117,"priced":13,"of":16,"name_matched":4}}},"dq":{"csp":[{"label":"CSP: Standard","custs":22},{"label":"CSP: Premier","custs":2},{"label":"SF ID not found","custs":1},{"label":"No CSP","custs":1}],"tiers":[{"label":"Connected","custs":25},{"label":"No new-Home session since 12 Nov","custs":1}],"tier_changed":16,"of":26},"accounts":[{"rank":1,"name":"Tag Europe Limited","users":5,"weeks":4,"turns":85,"stage":"Embedded","mix":["Create or update a record","Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":2,"name":"Dage Precision Industries Ltd","users":3,"weeks":4,"turns":64,"stage":"Embedded","mix":["Find a record","Create or update a record","Draft a document"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":3,"name":"TROX UK Ltd","users":2,"weeks":4,"turns":27,"stage":"Repeating","mix":["Find a record","Draft a document"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":4,"name":"Siemens Energy Transmission Service UK","users":4,"weeks":3,"turns":59,"stage":"Embedded","mix":["Find a record","Draft a document","Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":5,"name":"g15904","users":3,"weeks":3,"turns":82,"stage":"Embedded","mix":["Find a record","Analyse root cause or risk","Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":6,"name":"REAL Digital International","users":2,"weeks":3,"turns":6,"stage":"Repeating","mix":["Create or update a record","Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":7,"name":"CTS Engines","users":1,"weeks":2,"turns":14,"stage":"Repeating","mix":["Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":8,"name":"LDH (La Doria) Ltd","users":1,"weeks":2,"turns":12,"stage":"Repeating","mix":["Find a record","Draft a document","Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":9,"name":"South Western Railway","users":1,"weeks":2,"turns":7,"stage":"Repeating","mix":["Find a record","Create or update a record"],"tier":["Connected"],"arr":"\u00a350k to \u00a3250k","csp":"Premier","products":["IQMP (Q-Pulse)"]},{"rank":10,"name":"Suniva","users":1,"weeks":2,"turns":2,"stage":"Repeating","mix":["Find a record"],"tier":["Connected"],"arr":"\u00a350k to \u00a3250k","csp":"No CSP","products":["IQMP (Q-Pulse)"]},{"rank":11,"name":"Shell Aviation","users":1,"weeks":1,"turns":17,"stage":"Trying","mix":["Draft a document","Find a record","Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Premier","products":["IQMP (Q-Pulse)"]},{"rank":12,"name":"Kaizen Bioservices (Previously ARC Regulatory)","users":1,"weeks":1,"turns":9,"stage":"Trying","mix":["Find a record","Analyse root cause or risk","Create or update a record"],"tier":["Not on a Mazlan tier"],"arr":"under \u00a310k","csp":"Standard","products":[]},{"rank":13,"name":"Howco Group","users":1,"weeks":1,"turns":6,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":14,"name":"GSPK Circuits Ltd","users":1,"weeks":1,"turns":5,"stage":"Trying","mix":["Create or update a record","Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":15,"name":"Prototal UK - (Previously 3T Additive Manufacturing Polymers Ltd)","users":1,"weeks":1,"turns":4,"stage":"Trying","mix":["Find a record","Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":16,"name":"Multi-Color Corporation - US","users":1,"weeks":1,"turns":3,"stage":"Trying","mix":["Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":17,"name":"R-Tech Materials","users":1,"weeks":1,"turns":3,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"no ARR match","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":18,"name":"Hormann UK Ltd","users":1,"weeks":1,"turns":3,"stage":"Trying","mix":["Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":19,"name":"Massy Machinery Ltd","users":1,"weeks":1,"turns":2,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":20,"name":"Aimia Foods","users":1,"weeks":1,"turns":2,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"no ARR match","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":21,"name":"Collins Aerospace","users":1,"weeks":1,"turns":2,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"no ARR match","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":22,"name":"Holland & Barrett International Limited","users":1,"weeks":1,"turns":2,"stage":"Trying","mix":["Find a record","Create or update a record"],"tier":["Connected"],"arr":"\u00a350k to \u00a3250k","csp":"Standard","products":["IQMP (Q-Pulse)","Supply Chain"]},{"rank":23,"name":"Talga Group","users":1,"weeks":1,"turns":1,"stage":"Trying","mix":["Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"SF ID not found","products":["IQMP (Q-Pulse)"]},{"rank":24,"name":"Tullis Russell Coaters","users":1,"weeks":1,"turns":1,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":25,"name":"Macron Safety Systems (UK) Ltd (Johnson Controls)","users":1,"weeks":1,"turns":1,"stage":"Trying","mix":["Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":26,"name":"Latus Group (UK) Ltd (FKA ELAS)","users":1,"weeks":1,"turns":1,"stage":"Trying","mix":["Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]}]},"90d":{"base":{"customers":44,"users":93,"turns":1064,"convs":268,"internal_users":13,"active_days_per_user":2.18,"multi_day_users":0.3118,"msgs_per_conv":3.33,"analysed_convs":229},"work_types":[{"label":"Find a record","turns":520,"users":60,"share":0.4887,"custs":35},{"label":"Create or update a record","turns":408,"users":60,"share":0.3835,"custs":30},{"label":"Draft a document","turns":82,"users":14,"share":0.0771,"custs":11},{"label":"Analyse root cause or risk","turns":54,"users":11,"share":0.0508,"custs":8}],"capabilities":[{"label":"Searching CAPAs","turns":300,"users":45,"custs":27,"type":"Find a record"},{"label":"Recording document reviews","turns":120,"users":41,"custs":22,"type":"Create or update a record"},{"label":"Triage","turns":49,"users":26,"custs":19,"type":"Find a record"},{"label":"Audit search","turns":97,"users":18,"custs":14,"type":"Find a record"},{"label":"Drafting documents and artefacts","turns":75,"users":13,"custs":10,"type":"Draft a document"},{"label":"CAPA root cause","turns":51,"users":9,"custs":6,"type":"Analyse root cause or risk"},{"label":"Audit confirm briefing","turns":42,"users":9,"custs":5,"type":"Create or update a record"},{"label":"Audit accept review","turns":18,"users":9,"custs":6,"type":"Create or update a record"},{"label":"Creating CAPAs","turns":146,"users":7,"custs":7,"type":"Create or update a record"},{"label":"Audit checklist search","turns":54,"users":5,"custs":4,"type":"Find a record"},{"label":"Capa action","turns":36,"users":3,"custs":3,"type":"Create or update a record"},{"label":"Audit creation","turns":15,"users":3,"custs":3,"type":"Create or update a record"},{"label":"Occurrence search","turns":9,"users":3,"custs":3,"type":"Find a record"},{"label":"Incident search","turns":11,"users":2,"custs":2,"type":"Find a record"}],"capabilities_more":8,"agent_did":[{"label":"Search","turns":338,"users":60,"custs":32,"share":0.4163},{"label":"Answered directly","turns":278,"users":46,"custs":30,"share":0.3424},{"label":"Create","turns":134,"users":7,"custs":6,"share":0.165},{"label":"Visualise","turns":88,"users":19,"custs":13,"share":0.1084},{"label":"Edit","turns":30,"users":10,"custs":9,"share":0.0369},{"label":"Knowledge lookup","turns":17,"users":6,"custs":5,"share":0.0209}],"changed":{"custs":11,"users":14},"top":{"users":5,"of":93,"turn_share":0.2716,"custs":5,"days":11.4,"rest_days":1.66,"turns_per_user":57.8,"rest_turns_per_user":8.81},"tools":{"turns":812,"tooled":534,"multi_tool":114,"per_turn":1.33,"convs":206,"multi_turn":135,"act_after_find":30},"multi":{"convs":86,"of":229,"custs":22,"users":38},"quality":{"scored":98,"of":229,"dims":{"conversational_continuity":7.62,"factual_and_domain_accuracy":6.4,"intent_recognition":7.99,"response_quality":7.51,"safety_compliance_and_reliability":6.76,"task_completion":6.54},"by_type":[{"label":"Find a record","n":62,"task":6.92},{"label":"Create or update a record","n":22,"task":5.91},{"label":"Draft a document","n":8,"task":5.38},{"label":"Analyse root cause or risk","n":6,"task":6.5}]},"retention":{"cohort":60,"back":16,"rate":0.2667,"acohort":29,"aback":15,"arate":0.5172},"asked_about":[{"label":"Documents, SOPs and procedures","convs":70,"users":44,"custs":25,"other":false},{"label":"A specific record by its number","convs":34,"users":29,"custs":18,"other":false},{"label":"How to use IQMP","convs":26,"users":22,"custs":16,"other":false},{"label":"Audits and inspections","convs":50,"users":25,"custs":16,"other":false},{"label":"CAPAs and corrective actions","convs":27,"users":17,"custs":13,"other":false},{"label":"My assigned and overdue work","convs":31,"users":17,"custs":12,"other":false},{"label":"Incidents and non-conformances","convs":34,"users":19,"custs":12,"other":false},{"label":"Suppliers","convs":10,"users":8,"custs":7,"other":false},{"label":"Users, people and permissions","convs":12,"users":9,"custs":7,"other":false},{"label":"Document reviews due","convs":7,"users":6,"custs":6,"other":false},{"label":"Standards (ISO and similar)","convs":6,"users":5,"custs":5,"other":false},{"label":"Equipment, assets and maintenance","convs":6,"users":6,"custs":5,"other":false},{"label":"Didn't search (a question or a draft)","convs":27,"users":17,"custs":12,"other":true},{"label":"Other searches","convs":12,"users":9,"custs":8,"other":true}],"stages":{"Embedded":{"custs":4,"turns":423,"mix":[{"label":"Find a record","share":0.6028},{"label":"Create or update a record","share":0.2648},{"label":"Analyse root cause or risk","share":0.0733},{"label":"Draft a document","share":0.0591}]},"Repeating":{"custs":19,"turns":552,"mix":[{"label":"Create or update a record","share":0.4928},{"label":"Find a record","share":0.4022},{"label":"Draft a document","share":0.0833},{"label":"Analyse root cause or risk","share":0.0217}]},"Trying":{"custs":21,"turns":89,"mix":[{"label":"Find a record","share":0.4831},{"label":"Create or update a record","share":0.2697},{"label":"Draft a document","share":0.1236},{"label":"Analyse root cause or risk","share":0.1236}]}},"stage_rule":{"embedded_weeks":7,"embedded_users":3,"embedded_reach":0.2,"min_users":2,"repeating_weeks":2,"custom":false,"home":false},"weeks_in_window":13,"arr":{"total":1032809,"priced":39,"of":44,"name_matched":8,"by_stage":{"Embedded":{"total":128238,"priced":4,"of":4,"name_matched":0},"Repeating":{"total":563269,"priced":17,"of":19,"name_matched":4},"Trying":{"total":341303,"priced":18,"of":21,"name_matched":4}}},"dq":{"csp":[{"label":"CSP: Standard","custs":36},{"label":"CSP: Premier","custs":2},{"label":"No CSP","custs":2},{"label":"SF ID not found","custs":2},{"label":"CSP: Essential","custs":1},{"label":"No SF ID","custs":1}],"tiers":[{"label":"Connected","custs":41},{"label":"No new-Home session since 12 Nov","custs":3}],"tier_changed":26,"of":44},"accounts":[{"rank":1,"name":"g15904","users":5,"weeks":11,"turns":133,"stage":"Embedded","mix":["Find a record","Analyse root cause or risk","Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":2,"name":"REAL Digital International","users":5,"weeks":8,"turns":106,"stage":"Embedded","mix":["Find a record","Create or update a record","Analyse root cause or risk"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":3,"name":"Siemens Energy Transmission Service UK","users":6,"weeks":7,"turns":74,"stage":"Embedded","mix":["Find a record","Create or update a record","Draft a document"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":4,"name":"Dage Precision Industries Ltd","users":3,"weeks":7,"turns":110,"stage":"Embedded","mix":["Find a record","Create or update a record","Draft a document"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":5,"name":"South Western Railway","users":7,"weeks":6,"turns":93,"stage":"Repeating","mix":["Find a record","Create or update a record","Analyse root cause or risk"],"tier":["Connected"],"arr":"\u00a350k to \u00a3250k","csp":"Premier","products":["IQMP (Q-Pulse)"]},{"rank":6,"name":"Tag Europe Limited","users":5,"weeks":6,"turns":185,"stage":"Repeating","mix":["Create or update a record","Find a record","Draft a document"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":7,"name":"Aimia Foods","users":4,"weeks":6,"turns":11,"stage":"Repeating","mix":["Find a record"],"tier":["Connected"],"arr":"no ARR match","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":8,"name":"Howco Group","users":3,"weeks":6,"turns":29,"stage":"Repeating","mix":["Find a record","Draft a document"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":9,"name":"TROX UK Ltd","users":2,"weeks":6,"turns":34,"stage":"Repeating","mix":["Find a record","Draft a document"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":10,"name":"Prototal UK - (Previously 3T Additive Manufacturing Polymers Ltd)","users":1,"weeks":6,"turns":44,"stage":"Repeating","mix":["Find a record","Draft a document","Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":11,"name":"Hormann UK Ltd","users":4,"weeks":4,"turns":13,"stage":"Repeating","mix":["Create or update a record","Analyse root cause or risk","Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":12,"name":"CTS Engines","users":2,"weeks":4,"turns":24,"stage":"Repeating","mix":["Find a record","Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":13,"name":"Grant westfield","users":3,"weeks":3,"turns":34,"stage":"Repeating","mix":["Create or update a record","Find a record","Draft a document"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":14,"name":"Hoya Lens UK Limited","users":3,"weeks":3,"turns":20,"stage":"Repeating","mix":["Create or update a record","Find a record"],"tier":["Connected"],"arr":"no ARR match","csp":"SF ID not found","products":["IQMP (Q-Pulse)"]},{"rank":15,"name":"Latus Group (UK) Ltd (FKA ELAS)","users":3,"weeks":3,"turns":3,"stage":"Repeating","mix":["Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":16,"name":"Suniva","users":2,"weeks":3,"turns":3,"stage":"Repeating","mix":["Find a record","Create or update a record"],"tier":["Connected"],"arr":"\u00a350k to \u00a3250k","csp":"No CSP","products":["IQMP (Q-Pulse)"]},{"rank":17,"name":"LDH (La Doria) Ltd","users":1,"weeks":3,"turns":12,"stage":"Repeating","mix":["Find a record","Draft a document","Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":18,"name":"Rhenus Logistics (Ireland)","users":3,"weeks":2,"turns":5,"stage":"Repeating","mix":["Create or update a record","Find a record"],"tier":["Connected"],"arr":"\u00a350k to \u00a3250k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":19,"name":"Talga Group","users":2,"weeks":2,"turns":12,"stage":"Repeating","mix":["Find a record","Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"SF ID not found","products":["IQMP (Q-Pulse)"]},{"rank":20,"name":"GSPK Circuits Ltd","users":2,"weeks":2,"turns":8,"stage":"Repeating","mix":["Create or update a record","Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":21,"name":"Holland & Barrett International Limited","users":2,"weeks":2,"turns":6,"stage":"Repeating","mix":["Create or update a record","Find a record"],"tier":["Connected"],"arr":"\u00a350k to \u00a3250k","csp":"Standard","products":["IQMP (Q-Pulse)","Supply Chain"]},{"rank":22,"name":"Multi-Color Corporation - US","users":2,"weeks":2,"turns":4,"stage":"Repeating","mix":["Create or update a record","Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":23,"name":"Kaizen Bioservices (Previously ARC Regulatory)","users":1,"weeks":2,"turns":12,"stage":"Repeating","mix":["Find a record","Create or update a record","Analyse root cause or risk"],"tier":["Not on a Mazlan tier"],"arr":"under \u00a310k","csp":"Standard","products":[]},{"rank":24,"name":"Tex-Tech Industries","users":2,"weeks":1,"turns":6,"stage":"Trying","mix":["Create or update a record"],"tier":["Connected"],"arr":"under \u00a310k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":25,"name":"Shell Aviation","users":1,"weeks":1,"turns":17,"stage":"Trying","mix":["Draft a document","Find a record","Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Premier","products":["IQMP (Q-Pulse)"]},{"rank":26,"name":"MTS Ltd.","users":1,"weeks":1,"turns":14,"stage":"Trying","mix":["Analyse root cause or risk","Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":27,"name":"Morgan Ward NDT Ltd","users":1,"weeks":1,"turns":14,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":28,"name":"Moll Industries Ireland Ltd","users":1,"weeks":1,"turns":9,"stage":"Trying","mix":["Find a record","Create or update a record"],"tier":["Connected"],"arr":"under \u00a310k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":29,"name":"Easyjet Engineering (Formerly SR Technics Malta Ltd.)","users":1,"weeks":1,"turns":4,"stage":"Trying","mix":["Create or update a record"],"tier":["Not on a Mazlan tier"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":[]},{"rank":30,"name":"Ayrshire Roads Alliance C/O East Ayrshire Council","users":1,"weeks":1,"turns":3,"stage":"Trying","mix":["Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":31,"name":"R-Tech Materials","users":1,"weeks":1,"turns":3,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"no ARR match","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":32,"name":"Camgrain Stores Ltd","users":1,"weeks":1,"turns":2,"stage":"Trying","mix":["Create or update a record"],"tier":["Connected"],"arr":"under \u00a310k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":33,"name":"Airboss Rubber Compounding - Canada","users":1,"weeks":1,"turns":2,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":34,"name":"Meadville Forging Company","users":1,"weeks":1,"turns":2,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":35,"name":"Chivas Brothers Ltd","users":1,"weeks":1,"turns":2,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":36,"name":"Massy Machinery Ltd","users":1,"weeks":1,"turns":2,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":37,"name":"Collins Aerospace","users":1,"weeks":1,"turns":2,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"no ARR match","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":38,"name":"ATPI","users":1,"weeks":1,"turns":1,"stage":"Trying","mix":["Find a record"],"tier":["Not on a Mazlan tier"],"arr":"under \u00a310k","csp":"No CSP","products":[]},{"rank":39,"name":"University Hospital Southampton _CIRU","users":1,"weeks":1,"turns":1,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"no ARR match","csp":"No SF ID","products":["IQMP (Q-Pulse)"]},{"rank":40,"name":"Radius Aerospace (Formerly Doncasters Bramah)","users":1,"weeks":1,"turns":1,"stage":"Trying","mix":["Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Essential","products":["IQMP (Q-Pulse)"]},{"rank":41,"name":"Tucker Energy Services Holdings Ltd","users":1,"weeks":1,"turns":1,"stage":"Trying","mix":["Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":42,"name":"Framptons","users":1,"weeks":1,"turns":1,"stage":"Trying","mix":["Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":43,"name":"Tullis Russell Coaters","users":1,"weeks":1,"turns":1,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]},{"rank":44,"name":"Macron Safety Systems (UK) Ltd (Johnson Controls)","users":1,"weeks":1,"turns":1,"stage":"Trying","mix":["Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"]}]},"prev":{"from":"15 Oct 2026","to":"13 Nov 2026","base":{"customers":24,"users":41,"turns":325,"convs":77,"internal_users":13,"active_days_per_user":1.66,"multi_day_users":0.1951,"msgs_per_conv":3.26,"analysed_convs":65},"retention":{"cohort":29,"back":5,"rate":0.1724,"acohort":10,"aback":5,"arate":0.5},"top":{"users":3,"turn_share":0.28}},"trend":{"months":["2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10","2026-11","2026-12"],"users":[0,0,0,0,6,18,44,49,18],"custs":[0,0,0,0,5,13,26,29,13],"turns":[0,0,0,0,27,131,448,450,97],"convs":[0,0,0,0,8,33,107,111,34],"days":[null,null,null,null,1.0,1.33,1.73,1.8,1.44],"work_types":{"Analyse root cause or risk":[null,null,null,null,0.0,0.0611,0.0647,0.0356,0.0928],"Create or update a record":[null,null,null,null,0.0741,0.2672,0.4598,0.3044,0.4124],"Find a record":[null,null,null,null,0.4815,0.6107,0.4397,0.5378,0.4639],"Draft a document":[null,null,null,null,0.2593,0.0611,0.0357,0.1222,0.0309],"General conversation":[null,null,null,null,0.1852,0.0,0.0,0.0,0.0]},"intents":{"Report an incident or risk":[null,null,null,null,0.0,0.069,0.0111,0.0106,0.069],"Problem or correction":[null,null,null,null,0.0,0.0,0.0222,0.0106,0.0],"Summarise or chart":[null,null,null,null,0.0,0.1034,0.0889,0.2128,0.1379],"Ask or interpret":[null,null,null,null,0.0,0.0,0.1,0.0532,0.069],"Find a record":[null,null,null,null,0.625,0.4138,0.3444,0.234,0.1724],"Draft a document":[null,null,null,null,0.125,0.1724,0.1222,0.1596,0.2414],"Get a task done":[null,null,null,null,0.125,0.2069,0.1889,0.2128,0.1724],"Learn the product":[null,null,null,null,0.125,0.0345,0.1222,0.1064,0.1379]}}};
+
+// --- the definition. Formula unchanged from v1.1.0; frequency bands proposed as v1.2. --------
 const LEVELS = [
   {n: 0, name: "Not started", measured: true},
   {n: 1, name: "Starter", measured: true},
@@ -216,281 +228,263 @@ const LEVELS = [
   {n: 4, name: "Builder", measured: false},
   {n: 5, name: "Multiplier", measured: false}
 ];
-const BAND_SETS = {
-  standard: {bands: [[0,0,0],[1,2,1],[3,11,2],[12,17,3],[18,null,5]], lift: 12},
-  occasional: {bands: [[0,0,0],[1,2,2],[3,5,3],[6,11,5],[12,null,5]], lift: 6}
+// Work type to use case level. Version 2 proposal: 1 Find, 2 Record, 3 Analyse, 4 Connect, 5 Multiply.
+const WORK_LEVEL = {
+  "Find a record": 1,
+  "Regulations and guidance": 1,
+  "Product help": 1,
+  "General conversation": 1,
+  "Create or update a record": 2,
+  "Draft a document": 2,
+  "Analyse root cause or risk": 3,
+  "Reports and insights": 3
 };
+// v1.2 proposed: bands on the share of weeks in the window that were active.
+const BANDS = [
+  {id: "W0", lo: 0,    hi: 0,    cap: 0, label: "No active week"},
+  {id: "W1", lo: 0.01, hi: 0.25, cap: 2, label: "Up to a quarter of weeks"},
+  {id: "W2", lo: 0.25, hi: 0.50, cap: 3, label: "A quarter to half"},
+  {id: "W3", lo: 0.50, hi: 0.80, cap: 4, label: "Half to four fifths"},
+  {id: "W4", lo: 0.80, hi: 1.01, cap: 5, label: "Four fifths or more"}
+];
+const LIFT_AT = 0.50, SIGN_IN_FLOOR = 1, MAX_LEVEL = 5, CONFIRMATION_HOLD = 3;
 const PROFILES = {
-  "user.default":      {bandSet: "standard",   target: 3, label: "Mazlan User"},
-  "champion.default":  {bandSet: "standard",   target: 4, label: "Mazlan Champion"},
-  "user.occasional":   {bandSet: "occasional", target: 2, label: "Occasional end user"}
+  "user.default":     {target: 3, label: "Mazlan User"},
+  "champion.default": {target: 4, label: "Mazlan Champion"},
+  "user.occasional":  {target: 2, label: "Occasional end user"}
 };
-const SIGN_IN_FLOOR = 1, MAX_LEVEL = 5, CONFIRMATION_HOLD = 3;
 
-function freqCap(days, setName) {
-  for (const [lo, hi, cap] of BAND_SETS[setName].bands) {
-    if (days >= lo && (hi === null || days <= hi)) return cap;
-  }
-  return 0;
+function freqCap(share) {
+  for (const b of BANDS) if (share > b.lo - 1e-9 && share <= b.hi) return b;
+  return BANDS[0];
 }
-function score(depth, days, profileId) {
-  const p = PROFILES[profileId], set = BAND_SETS[p.bandSet];
-  const cap = freqCap(days, p.bandSet);
-  const lift = (days >= set.lift && depth >= 1) ? 1 : 0;
-  const core = Math.min(depth, cap);
-  const measured = Math.min(MAX_LEVEL, Math.max(days > 0 ? SIGN_IN_FLOOR : 0, core) + lift);
+function score(mix, weeks, weeksInWindow, profileId) {
+  const share = weeksInWindow ? weeks / weeksInWindow : 0;
+  const depth = mix.length ? Math.max(...mix.map(m => WORK_LEVEL[m] || 1)) : 0;
+  const band = freqCap(share);
+  const lift = (share >= LIFT_AT && depth >= 1) ? 1 : 0;
+  const core = Math.min(depth, band.cap);
+  const measured = Math.min(MAX_LEVEL, Math.max(weeks > 0 ? SIGN_IN_FLOOR : 0, core) + lift);
   const recorded = Math.min(measured, CONFIRMATION_HOLD);
+  const target = PROFILES[profileId].target;
   let binding;
   if (measured === 0) binding = "level 0";
-  else if (depth > cap) binding = "frequency";
-  else if (cap > depth) binding = "depth";
+  else if (depth > band.cap) binding = "frequency";
+  else if (band.cap > depth) binding = "depth";
   else binding = "both";
-  return {measured, recorded, cap, lift, binding, target: p.target,
-          atTarget: recorded >= p.target, atPortfolio: recorded >= 3};
+  return {depth, share, band, lift, measured, recorded, target,
+          atTarget: recorded >= target, atPortfolio: recorded >= 3, binding};
 }
 const NEXT_MOVE = {
+  "depth": "The next use case type, on their own records",
   "frequency": "Habit: a scheduled run or a workflow prompt",
-  "depth": "The next use case type, on their own data",
   "both": "Next use case type, plus a habit prompt",
   "level 0": "One quick win on their own data"
 };
 
-// --- real data: 50 of the 86 people who used Mazlan inside IQMP in the window ----------------
-const ACCOUNTS = {
-  "0018d00000MlIJqAAN": "South Western Railway (SWR)",
-  "0018d00000MlIwpAAF": "Siemens Energy Transmission Service UK",
-  "0018d00000MlJi9AAF": "Tag Europe Limited",
-  "0018d00000MlD13AAF": "TROX UK Ltd",
-  "0018d00000UufAwAAJ": "LDH (La Doria) Ltd",
-  "0018d00000MlHdCAAV": "Aimia Foods",
-  "0018d00000geaPUAAY": "Dage Precision Industries Ltd",
-  "0018d00000MlYf0AAF": "Rhenus Logistics (Ireland)",
-  "0018d00000Ml7SuAAJ": "City of Edinburgh Council",
-  "f5e6222a-8a07-45cf": "City of Edinburgh Council",
-  "bed78203-b155-4d0f": "City of Edinburgh Council",
-  "0018d00000MlXGXAA3": "Prototal UK",
-  "0018d00000MkzF0AAJ": "REAL Digital International",
-  "001Tw00000Ay49TIAR": "Suniva",
-  "0018d00000MkvzUAAR": "CTS Engines",
-  "0018d00000MlHBiAAN": "Glen Turner Company Ltd",
-  "0018d00000MlGyWAAV": "Hydrasun Ltd",
-  "717ae50c-d904-4a30": "Hydrasun Ltd",
-  "0018d00000MlGPjAAN": "Massy Machinery Ltd",
-  "0018d00000MlZD5AAN": "Fife Council - Compliance Team",
-  "0018d00000MlHq0AAF": "Shell Aviation",
-  "a4ff0125-eb65-4137": "Macron Safety Systems (UK) Ltd",
-  "0018d00000MlJeRAAV": "Kaizen Bioservices",
-  "0018d00000MlLGSAA3": "Latus Group (UK) Ltd",
-  "0018d00000MlLkQAAV": "Farnborough Airport Ltd",
-  "0018d00000MkvqcAAB": "PZ Cussons Ltd",
-  "0018d00000MlZ8XAAV": "Multi-Color Corporation - US",
-  "6c8f885b-aaf9-4df3": "Siemens Energy Transmission Service UK",
-  "e656c05b-9c29-4e96": "Tag Europe Limited",
-  "0018d00000MlHlXAAV": "Legacy of Hope",
-  "0018d00000MlIWJAA3": "Collins Aerospace",
-  "fb45babd-484d-478b": "Great Western Hospitals NHS FT - Radiology",
-  "QP7|Omegas": "Omegas (unresolved)",
-  "unknown|unknown|un": "Unresolved"
-};
-// user ref, account ref, Mazlan active days, distinct Mazlan features, Mazlan events, inferred depth
-const PEOPLE = [
-  ["d4bbb795c5","0018d00000MlIJqAAN",6,8,41,3],
-  ["C6-15-A3-2","0018d00000MlIwpAAF",6,3,24,1],
-  ["EE-47-03-6","0018d00000MlJi9AAF",6,3,49,1],
-  ["B7-CF-2D-1","0018d00000MlD13AAF",5,3,14,1],
-  ["38811ac363","0018d00000UufAwAAJ",4,8,25,4],
-  ["cca569c64e","0018d00000MlHdCAAV",4,1,5,1],
-  ["A0-C0-4C-5","0018d00000MlHdCAAV",4,1,4,1],
-  ["d3823dd9fd","0018d00000geaPUAAY",3,9,43,4],
-  ["e63d91ea9c","0018d00000MlYf0AAF",3,2,6,1],
-  ["FF-DF-EB-C","0018d00000Ml7SuAAJ",3,3,7,1],
-  ["732fb03448","f5e6222a-8a07-45cf",3,3,23,1],
-  ["40996aee83","0018d00000MlXGXAA3",2,8,10,4],
-  ["d9dcae46db","0018d00000MkzF0AAJ",2,3,5,1],
-  ["9F-9E-ED-F","bed78203-b155-4d0f",2,3,6,1],
-  ["c1f0113362","001Tw00000Ay49TIAR",2,5,9,1],
-  ["81-FA-F0-9","bed78203-b155-4d0f",2,3,7,1],
-  ["6a0e30dd47","0018d00000Ml7SuAAJ",2,4,5,1],
-  ["e8b9290603","0018d00000MkvzUAAR",2,3,18,1],
-  ["75362d331a","0018d00000MlD13AAF",2,3,7,1],
-  ["BD-9C-C2-3","0018d00000MlIwpAAF",2,3,9,1],
-  ["d1b902bb76","0018d00000MlHBiAAN",2,3,6,1],
-  ["ccf1c0bde0","unknown|unknown|un",2,5,7,1],
-  ["43-9C-DA-A","0018d00000MlGyWAAV",2,3,9,1],
-  ["02-07-2B-0","unknown|unknown|un",2,2,4,1],
-  ["fa35cd5f2e","0018d00000MlGPjAAN",2,5,7,1],
-  ["0ac709f032","0018d00000MlZD5AAN",2,3,5,1],
-  ["A9-77-15-D","0018d00000MlIwpAAF",2,3,6,1],
-  ["ccf1c0bde0","fb45babd-484d-478b",2,2,6,1],
-  ["04-02-DD-D","0018d00000geaPUAAY",2,3,5,1],
-  ["50df9ae816","0018d00000MlHq0AAF",1,12,79,4],
-  ["4F-B7-C9-1","a4ff0125-eb65-4137",1,3,3,4],
-  ["AA-C3-63-9","0018d00000MlJeRAAV",1,4,20,4],
-  ["df0bbbc977","0018d00000MlLGSAA3",1,3,3,4],
-  ["bd8c44a767","0018d00000MlLkQAAV",1,3,3,4],
-  ["43-04-B9-1","0018d00000geaPUAAY",1,3,3,4],
-  ["8b5373a38c","0018d00000MlYf0AAF",1,4,4,3],
-  ["C3-D0-E0-0","0018d00000MkvqcAAB",1,4,4,3],
-  ["E1-16-7D-D","0018d00000MkvqcAAB",1,4,12,3],
-  ["3D-82-CD-E","0018d00000MlGyWAAV",1,4,4,3],
-  ["17d8995046","0018d00000MlLkQAAV",1,6,6,3],
-  ["579249eddb","QP7|Omegas",1,1,1,2],
-  ["53-A1-C1-0","0018d00000MlZ8XAAV",1,2,2,1],
-  ["374d0277b7","6c8f885b-aaf9-4df3",1,1,1,1],
-  ["25-08-80-8","e656c05b-9c29-4e96",1,2,6,1],
-  ["91-AC-C0-7","717ae50c-d904-4a30",1,3,3,1],
-  ["32-3A-EA-7","0018d00000MkzF0AAJ",1,2,2,1],
-  ["F8-A7-ED-C","0018d00000MlGyWAAV",1,3,3,1],
-  ["aa99edc8d1","0018d00000MlHlXAAV",1,3,3,1],
-  ["25ebb8bc91","0018d00000MlJi9AAF",1,3,3,1],
-  ["eab104c784","0018d00000MlIWJAA3",1,3,3,1]
-];
-const IQMP_ACTIVE = 27956, MAZLAN_IN_IQMP = 86, ACCOUNTS_WITH_USE = 65;
-
-// --- state ----------------------------------------------------------------------------------
-let state = {view: "person", profile: "user.default", account: ""};
+let state = {win: "30d", profile: "user.default", stage: ""};
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const acctName = (ref) => ACCOUNTS[ref] || "Unresolved";
+const pct = (x) => Math.round(x * 100) + "%";
+const pill = (n) => `<span class="pill" style="background: var(--rung-${n})">${n}</span>`;
 
 function rows() {
-  return PEOPLE
-    .filter(p => !state.account || acctName(p[1]) === state.account)
-    .map(p => ({ref: p[0], acct: acctName(p[1]), days: p[2], features: p[3], events: p[4], depth: p[5],
-                ...score(p[5], p[2], state.profile)}));
+  const w = DATA[state.win];
+  return w.accounts
+    .filter(a => !state.stage || a.stage === state.stage)
+    .map(a => ({...a, ...score(a.mix || [], a.weeks, w.weeks_in_window, state.profile)}));
+}
+
+function renderBase() {
+  const w = DATA[state.win], b = w.base, prev = DATA.prev;
+  const cmp = state.win === "30d" ? prev.base : null;
+  const delta = (now, was) => {
+    if (!cmp || was == null) return "";
+    const d = now - was, p = was ? Math.round(d / was * 100) : 0;
+    if (d === 0) return `<div class="d" style="color:var(--fg-faint)">level on the month before</div>`;
+    return `<div class="d ${d > 0 ? "up" : "down"}">${d > 0 ? "+" : ""}${p}% on the month before</div>`;
+  };
+  $("#base").innerHTML = `
+    <div><div class="v num">${b.customers}</div><div class="k">Accounts</div>${delta(b.customers, cmp && cmp.customers)}</div>
+    <div><div class="v num">${b.users}</div><div class="k">People</div>${delta(b.users, cmp && cmp.users)}</div>
+    <div><div class="v num">${b.turns.toLocaleString()}</div><div class="k">Turns</div>${delta(b.turns, cmp && cmp.turns)}</div>
+    <div><div class="v num">${b.convs}</div><div class="k">Conversations</div>${delta(b.convs, cmp && cmp.convs)}</div>
+    <div><div class="v num">${b.active_days_per_user}</div><div class="k">Active days per person</div>${delta(b.active_days_per_user, cmp && cmp.active_days_per_user)}</div>
+    <div><div class="v num">${pct(b.multi_day_users)}</div><div class="k">Back on a second day</div>${delta(b.multi_day_users, cmp && cmp.multi_day_users)}</div>
+    <div><div class="v num">${b.msgs_per_conv}</div><div class="k">Messages per conversation</div></div>
+    <div><div class="v num">${b.internal_users}</div><div class="k">Internal users included</div></div>`;
+  $("#winlabel").textContent = DATA.windows[state.win].from + " to " + DATA.windows[state.win].to;
+  $("#srcspan").textContent = DATA.windows[state.win].from + " to " + DATA.windows[state.win].to;
+  $("#userbase").textContent = `${b.users} people across ${b.customers} accounts`;
 }
 
 function renderLadder(rs) {
   const counts = [0,0,0,0,0,0];
   rs.forEach(r => counts[r.recorded]++);
-  const notStarted = state.account ? null : IQMP_ACTIVE - MAZLAN_IN_IQMP;
   const target = PROFILES[state.profile].target;
-  $("#ladder").innerHTML = LEVELS.map(l => {
-    const shown = l.n === 0 && notStarted !== null ? notStarted : counts[l.n];
-    const denom = l.n === 0 && notStarted !== null ? IQMP_ACTIVE : rs.length;
-    const pc = denom ? Math.round(shown / denom * 1000) / 10 : 0;
-    const of = (l.n === 0 && notStarted !== null) ? "of IQMP" : "of scored";
-    return `<div class="rung${l.n === target ? " target" : ""}${l.measured ? "" : " unmeasured"}" style="--c: var(--rung-${l.n})">
+  $("#ladder").innerHTML = LEVELS.map(l => `
+    <div class="rung${l.n === target ? " target" : ""}${l.measured ? "" : " unmeasured"}" style="--c: var(--rung-${l.n})">
       <span class="lv">Level ${l.n}</span>
       <span class="nm">${l.name}</span>
-      <span class="ct num">${shown.toLocaleString()}</span>
-      <span class="pc"><span class="num">${pc}%</span> ${l.measured ? of : "&middot; held at 3"}</span>
-    </div>`;
-  }).join("");
-  $("#laddernote").textContent = state.account
-    ? `Level 0 is left out when one account is selected: the prototype cannot see how many of that account's IQMP users have never opened Mazlan.`
-    : `Level 0 counts the ${notStarted.toLocaleString()} IQMP users active in the window who did not open Mazlan at all. Levels 1 to 3 are scored from the ${MAZLAN_IN_IQMP} who did, of whom ${PEOPLE.length} are shown here. Levels 4 and 5 are greyed because no usage signal for them exists yet.`;
+      <span class="ct num">${counts[l.n]}</span>
+      <span class="pc"><span class="num">${rs.length ? Math.round(counts[l.n] / rs.length * 100) : 0}%</span> ${l.measured ? "of accounts" : "&middot; held at 3"}</span>
+    </div>`).join("");
+  const w = DATA[state.win];
+  $("#laddernote").textContent = `Counted over ${rs.length} accounts that used the agent in the window, out of ${w.weeks_in_window} possible active weeks. Level 0 is empty by construction: an account only appears in this source once it has used the agent at least once, so the accounts that have never used it are not in the data.`;
 }
 
 function renderMeasures(rs) {
-  const p = PROFILES[state.profile];
-  const atTarget = rs.filter(r => r.atTarget).length;
-  const atPortfolio = rs.filter(r => r.atPortfolio).length;
-  const depthBound = rs.filter(r => r.binding === "depth").length;
-  const freqBound = rs.filter(r => r.binding === "frequency").length;
-  const pct = (n) => rs.length ? Math.round(n / rs.length * 100) : 0;
-  const reach = state.account ? rs.length : IQMP_ACTIVE;
+  const p = PROFILES[state.profile], w = DATA[state.win];
+  const n = rs.length || 1;
+  const atT = rs.filter(r => r.atTarget).length;
+  const atP = rs.filter(r => r.atPortfolio).length;
+  const dep = rs.filter(r => r.binding === "depth").length;
+  const freq = rs.filter(r => r.binding === "frequency").length;
+  const analyse = rs.filter(r => r.depth >= 3).length;
   $("#measures").innerHTML = `
-    <div class="measure flag">
-      <div class="v num">${(MAZLAN_IN_IQMP / reach * 100).toFixed(1)}%</div>
-      <div class="k">Reach inside IQMP</div>
-      <div class="n">${MAZLAN_IN_IQMP} of ${reach.toLocaleString()} active IQMP users opened Mazlan in 30 days.</div>
-    </div>
-    <div class="measure flag">
-      <div class="v num">${pct(atPortfolio)}%</div>
+    <div class="measure ${atP / n >= 0.3 ? "ok" : "flag"}">
+      <div class="v num">${Math.round(atP / n * 100)}%</div>
       <div class="k">At the portfolio target, level 3 or above</div>
-      <div class="n">${atPortfolio} of ${rs.length} scored. Ideagen's goal for everyone.</div>
+      <div class="n">${atP} of ${rs.length} accounts. Ideagen's goal for everyone.</div>
     </div>
     <div class="measure">
-      <div class="v num">${pct(atTarget)}%</div>
+      <div class="v num">${Math.round(atT / n * 100)}%</div>
       <div class="k">At their own profile target, level ${p.target}</div>
-      <div class="n">${atTarget} of ${rs.length} on ${esc(p.label)}. The measure Autopilot works to.</div>
+      <div class="n">${atT} of ${rs.length} on ${esc(p.label)}. The measure Autopilot works to.</div>
     </div>
     <div class="measure">
-      <div class="v num">${pct(depthBound)}%</div>
+      <div class="v num">${Math.round(dep / n * 100)}%</div>
       <div class="k">Held back by depth</div>
-      <div class="n">${depthBound} people. Frequency allows more than their work asks for.</div>
+      <div class="n">${dep} accounts come back often enough but stay shallow.</div>
     </div>
     <div class="measure">
-      <div class="v num">${pct(freqBound)}%</div>
+      <div class="v num">${Math.round(freq / n * 100)}%</div>
       <div class="k">Held back by frequency</div>
-      <div class="n">${freqBound} people. They go deep, just not often.</div>
+      <div class="n">${freq} accounts go deep, just not often.</div>
+    </div>
+    <div class="measure ${analyse ? "" : "flag"}">
+      <div class="v num">${analyse}</div>
+      <div class="k">Accounts reaching analysis work</div>
+      <div class="n">Level 3 depth needs root cause or risk analysis. ${w.work_types.filter(t => (WORK_LEVEL[t.label] || 1) >= 3).reduce((s, t) => s + t.users, 0)} people have done any.</div>
     </div>`;
 }
 
-function pill(n) {
-  return `<span class="pill" style="background: var(--rung-${n})">${n}</span>`;
-}
-
-function renderPeople(rs) {
-  $("#thead").innerHTML = `<tr><th>Person</th><th class="acct">Account</th><th class="r">Active days</th>
-    <th class="r">Depth</th><th class="r">Freq cap</th><th class="r">Level</th><th>Against target</th><th>Holding them back</th><th>Next move</th></tr>`;
-  $("#tbody").innerHTML = rs.map(r => `<tr>
-    <td class="mono">${esc(r.ref)}</td>
-    <td class="acct">${esc(r.acct)}</td>
-    <td class="r num">${r.days}</td>
-    <td class="r num">${r.depth}</td>
-    <td class="r num">${r.cap}</td>
-    <td class="r">${pill(r.recorded)}</td>
-    <td>${r.atTarget ? '<span class="chip ok">At target</span>' : `<span class="chip">${r.target - r.recorded} below</span>`}</td>
-    <td><span class="chip ${r.binding === "depth" ? "dep" : r.binding === "frequency" ? "freq" : ""}">${r.binding}</span></td>
-    <td>${r.atTarget ? "<span style='color:var(--fg-faint)'>Nothing. Recognise, do not nudge.</span>" : esc(NEXT_MOVE[r.binding])}</td>
-  </tr>`).join("");
-  $("#tabletitle").textContent = "People";
-  $("#tablecount").textContent = `${rs.length} of ${MAZLAN_IN_IQMP} people who opened Mazlan inside IQMP in the window`;
-}
-
 function renderAccounts(rs) {
-  const map = new Map();
-  rs.forEach(r => {
-    if (!map.has(r.acct)) map.set(r.acct, {name: r.acct, users: [], levels: [0,0,0,0,0,0]});
-    const a = map.get(r.acct);
-    a.users.push(r);
-    a.levels[r.recorded]++;
-  });
-  const accts = [...map.values()].map(a => {
-    const best = Math.max(...a.users.map(u => u.recorded));
-    const atT = a.users.filter(u => u.atTarget).length;
-    return {...a, best, atT, avg: a.users.reduce((s, u) => s + u.recorded, 0) / a.users.length,
-            days: Math.max(...a.users.map(u => u.days))};
-  }).sort((a, b) => b.users.length - a.users.length || b.best - a.best);
-  $("#thead").innerHTML = `<tr><th>Account</th><th class="r">Mazlan users</th><th class="r">Best level</th>
-    <th class="r">Average level</th><th>Spread</th><th class="r">At target</th><th>Account stage read</th></tr>`;
-  $("#tbody").innerHTML = accts.map(a => {
-    const total = a.users.length;
-    const bar = a.levels.map((c, i) => c ? `<i style="width:${c / total * 100}%; background: var(--rung-${i})" title="Level ${i}: ${c}"></i>` : "").join("");
-    const stage = a.best >= 3 ? "Habit forming, one person deep" : a.best >= 2 ? "Activating" : "Trying";
+  const w = DATA[state.win], total = w.weeks_in_window;
+  $("#athead").innerHTML = `<tr><th class="acct">Account</th><th class="r">People</th><th>Weeks active</th>
+    <th class="r">Turns</th><th class="r">Depth</th><th class="r">Cap</th><th class="r">Level</th>
+    <th>Against target</th><th>Holding them back</th><th>Work mix</th><th>Stage</th><th>ARR</th><th>Next move</th></tr>`;
+  $("#atbody").innerHTML = rs.map(a => {
+    const ticks = Array.from({length: Math.min(total, 13)}, (_, i) =>
+      `<i class="${i < a.weeks ? "on" : ""}"></i>`).join("");
     return `<tr>
       <td class="acct">${esc(a.name)}</td>
-      <td class="r num">${total}</td>
-      <td class="r">${pill(a.best)}</td>
-      <td class="r num">${a.avg.toFixed(1)}</td>
-      <td><span class="bar">${bar}</span></td>
-      <td class="r num">${a.atT}</td>
-      <td><span class="chip">${stage}</span></td>
+      <td class="r num">${a.users}</td>
+      <td><span class="num">${a.weeks}/${total}</span><span class="wk">${ticks}</span></td>
+      <td class="r num">${a.turns}</td>
+      <td class="r num">${a.depth}</td>
+      <td class="r num">${a.band.cap}</td>
+      <td class="r">${pill(a.recorded)}${a.lift ? '<span class="chip ok" style="margin-left:4px">lift</span>' : ""}</td>
+      <td>${a.atTarget ? '<span class="chip ok">At target</span>' : `<span class="chip">${a.target - a.recorded} below</span>`}</td>
+      <td><span class="chip ${a.binding === "depth" ? "dep" : a.binding === "frequency" ? "freq" : ""}">${a.binding}</span></td>
+      <td>${(a.mix || []).map(m => `<span class="chip">${esc(m.replace(" a record", "").replace(" root cause or risk", " cause"))}</span>`).join(" ")}</td>
+      <td><span class="chip">${esc(a.stage)}</span></td>
+      <td class="num">${esc(a.arr || "not priced")}</td>
+      <td>${a.atTarget ? "<span style='color:var(--fg-faint)'>Nothing. Recognise, do not nudge.</span>" : esc(NEXT_MOVE[a.binding])}</td>
     </tr>`;
   }).join("");
-  $("#tabletitle").textContent = "Accounts";
-  $("#tablecount").textContent = `${accts.length} accounts in this sample, of ${ACCOUNTS_WITH_USE} with any Mazlan use`;
+  $("#acctcount").textContent = `${rs.length} of ${w.accounts.length} accounts, ranked as the source ranks them`;
+}
+
+function renderWorkTypes() {
+  const w = DATA[state.win];
+  $("#wthead").innerHTML = `<tr><th>Work type</th><th class="r">Level</th><th class="r">Turns</th><th class="r">People</th><th class="r">Accounts</th><th class="r">Share</th></tr>`;
+  $("#wtbody").innerHTML = w.work_types.map(t => `<tr>
+    <td>${esc(t.label)}</td>
+    <td class="r">${pill(WORK_LEVEL[t.label] || 1)}</td>
+    <td class="r num">${t.turns}</td>
+    <td class="r num">${t.users}</td>
+    <td class="r num">${t.custs}</td>
+    <td class="r num">${pct(t.share)}</td>
+  </tr>`).join("");
+  const total = w.weeks_in_window;
+  $("#fbhead").innerHTML = `<tr><th>Band</th><th>Weeks active</th><th class="r">Caps level at</th><th class="r">Accounts</th></tr>`;
+  const rs = rows();
+  $("#fbbody").innerHTML = BANDS.map(b => `<tr>
+    <td><span class="mono">${b.id}</span> ${esc(b.label)}</td>
+    <td class="num">${b.cap === 0 ? "0" : Math.max(1, Math.ceil(b.lo * total)) + " to " + Math.floor(Math.min(b.hi, 1) * total)} of ${total}</td>
+    <td class="r">${pill(b.cap)}</td>
+    <td class="r num">${rs.filter(r => r.band.id === b.id).length}</td>
+  </tr>`).join("");
+}
+
+function renderCaps() {
+  const w = DATA[state.win];
+  $("#cthead").innerHTML = `<tr><th>Capability</th><th class="r">Level it earns</th><th>Work type</th><th class="r">Turns</th><th class="r">People</th><th class="r">Accounts</th></tr>`;
+  $("#ctbody").innerHTML = w.capabilities.map(c => `<tr>
+    <td>${esc(c.label)}</td>
+    <td class="r">${pill(WORK_LEVEL[c.type] || 1)}</td>
+    <td>${esc(c.type)}</td>
+    <td class="r num">${c.turns}</td>
+    <td class="r num">${c.users}</td>
+    <td class="r num">${c.custs}</td>
+  </tr>`).join("");
+  $("#capcount").textContent = `${w.capabilities.length} shown, ${w.capabilities_more} more below the reporting threshold. These are the candidates for the golden feature list.`;
+}
+
+function renderSignals() {
+  const w = DATA[state.win], t = w.tools, m = w.multi, q = w.quality, r = w.retention;
+  const analyseUsers = w.work_types.filter(x => (WORK_LEVEL[x.label] || 1) >= 3).reduce((s, x) => s + x.users, 0);
+  $("#signals").innerHTML = `
+    <div class="measure">
+      <div class="v num">${pct(m.convs / m.of)}</div>
+      <div class="k">Conversations covering more than one intent</div>
+      <div class="n">${m.convs} of ${m.of} analysed, ${m.users} people. A breadth gate signal, now measurable.</div>
+    </div>
+    <div class="measure">
+      <div class="v num">${pct(t.multi_turn / t.convs)}</div>
+      <div class="k">Multi-turn conversations</div>
+      <div class="n">${t.multi_turn} of ${t.convs}. The second breadth signal.</div>
+    </div>
+    <div class="measure">
+      <div class="v num">${pct(t.tooled / t.turns)}</div>
+      <div class="k">Turns that used a tool</div>
+      <div class="n">${t.multi_tool} used more than one, ${t.per_turn} tools per turn. ${t.act_after_find} turns acted on something they had just found.</div>
+    </div>
+    <div class="measure">
+      <div class="v num num">${q.dims.task_completion}</div>
+      <div class="k">Task completion, out of 10</div>
+      <div class="n">Scored on ${q.scored} of ${q.of} conversations. Accuracy ${q.dims.factual_and_domain_accuracy}, continuity ${q.dims.conversational_continuity}.</div>
+    </div>
+    <div class="measure ${r.rate == null ? "flag" : ""}">
+      <div class="v num">${r.rate == null ? "n/a" : pct(r.rate)}</div>
+      <div class="k">Came back the following month</div>
+      <div class="n">${r.rate == null ? "The 30 day window has no completed follow-on period yet. Switch to 90 days." : `${r.back} of ${r.cohort} people. Of those who did a second type of work, ${pct(r.arate)}.`}</div>
+    </div>
+    <div class="measure">
+      <div class="v num num">${analyseUsers}</div>
+      <div class="k">People doing level 3 work</div>
+      <div class="n">Root cause or risk analysis. The whole level 3 population for this agent.</div>
+    </div>`;
 }
 
 function render() {
   const rs = rows();
+  renderBase();
   renderLadder(rs);
   renderMeasures(rs);
-  if (state.view === "person") renderPeople(rs); else renderAccounts(rs);
+  renderAccounts(rs);
+  renderWorkTypes();
+  renderCaps();
+  renderSignals();
 }
 
-// --- wiring ---------------------------------------------------------------------------------
-const names = [...new Set(PEOPLE.map(p => acctName(p[1])))].sort();
-$("#acctfilter").insertAdjacentHTML("beforeend",
-  names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join(""));
 document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
-  state.view = b.dataset.view;
+  state.win = b.dataset.win;
   document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
   render();
 }));
 $("#profile").addEventListener("change", e => { state.profile = e.target.value; render(); });
-$("#acctfilter").addEventListener("change", e => { state.account = e.target.value; render(); });
+$("#stagef").addEventListener("change", e => { state.stage = e.target.value; render(); });
 render();
 </script>
