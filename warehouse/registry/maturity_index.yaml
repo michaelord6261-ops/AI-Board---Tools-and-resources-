@@ -1,0 +1,84 @@
+# The Mazlan Maturity Index: the versioned definition.
+#
+# This file IS the definition. Nothing here is a constant in code: the scorer reads it, and every
+# score row records the version below so any level can be explained and replayed.
+#
+# Semantic versioning. A threshold change is a minor version. A change to the formula, or to what a
+# level means, is a major version. Never edit a threshold without a note saying what evidence
+# prompted it.
+#
+# Full definition and worked examples: docs/Mazlan-Maturity-Index-v1.docx
+# Status: PROPOSED. Level names come from the draft AI Fluency with Mazlan guide (not approved).
+# Every frequency figure is a starting hypothesis carried from the contact records brief, not a
+# finding. See docs/decisions.md.
+version: "1.0.0"
+status: proposed
+target_level: 3  # Ideagen's goal: every active user at Practitioner or above.
+
+levels:
+  0: {name: "Not started", measured: true, note: "Has access, has not signed in during the window."}
+  1: {name: "Starter", measured: true}
+  2: {name: "Explorer", measured: true}
+  3: {name: "Practitioner", measured: true}
+  4: {name: "Builder", measured: false, note: "Needs confirmation; no usage signal exists yet."}
+  5: {name: "Multiplier", measured: false, note: "Needs confirmation; no usage signal exists yet."}
+
+window_days: 30
+
+# Depth, D: the highest use case level completed in the window, 0 to 5.
+# The level of each action lives in golden_actions.yaml (depth_level), assigned by the version 2
+# use case type rule: 1 Find, 2 Record, 3 Analyse, 4 Connect, 5 Multiply.
+depth:
+  source: golden_actions.yaml
+  default: 0
+
+# Frequency, F: active days in the window. Each band caps the level frequency alone can support.
+frequency_bands:
+  - {id: F0, min_active_days: 0, max_active_days: 0, level_cap: 0}
+  - {id: F1, min_active_days: 1, max_active_days: 2, level_cap: 1}
+  - {id: F2, min_active_days: 3, max_active_days: 11, level_cap: 2}
+  - {id: F3, min_active_days: 12, max_active_days: 17, level_cap: 3}
+  - {id: F4, min_active_days: 18, max_active_days: null, level_cap: 5}
+
+# measured = min(5, max(sign_in_floor, min(D, F_cap)) + lift)
+formula:
+  sign_in_floor: 1  # anyone who signed in at least once scores at least this
+  lift:
+    amount: 1
+    min_active_days: 12
+    min_depth: 1
+    note: "Recognises the person who has made Mazlan part of the week while the work is still
+      shallow. Whether 12 days is the right trigger is an empirical question."
+  max_level: 5
+
+# Gates only ever hold a level back. They never push one up.
+gates:
+  breadth:
+    holds_level_at: 2
+    signals_required: 2
+    signals: [multi_turn_conversations, three_or_more_agents, document_or_photo_uploads, in_product_use]
+    note: "Carries the brief's level 3 condition. The least evidenced part of the design and the
+      first candidate for removal if it does not predict retention."
+  confirmation:
+    holds_level_at: 3
+    confirmed_by: [champion, adoption_manager]
+    note: "Publish the measured level alongside the recorded one. The gap between them is the list
+      of people to ask a Champion to confirm, not a problem to hide."
+
+# Keep the score stable and traceable.
+stability:
+  windows_to_move_up: 2  # consecutive windows meeting the criteria
+  days_below_criteria_to_step_down: 60
+  max_levels_per_move: 1  # a single busy month cannot skip a level
+  scored_lifecycle_statuses: [active]  # inactive, archived, leavers, shared and non-person: no level
+
+# Which axis is holding the person back, and so what Autopilot serves next.
+curriculum:
+  frequency_binding: habit  # D > F_cap: scheduled runs, workflow prompts, reminders
+  depth_binding: next_use_case_type  # F_cap > D: the next type up, on their own data
+  both_level: next_use_case_type_plus_habit
+  breadth_gated: breadth  # uploads, multi-turn briefing, a second agent
+  confirmation_pending: confirmation_request  # route to a Champion, do not serve content
+  level_zero: first_quick_win
+  note: "Content is tagged to the level it moves a person OUT of, not the level they are at. Every
+    recommendation records which axis it set out to move."
