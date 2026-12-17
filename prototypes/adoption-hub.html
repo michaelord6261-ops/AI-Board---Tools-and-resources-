@@ -1,132 +1,378 @@
 <title>Mazlan adoption hub</title>
 <meta name="claude:search" content="A working prototype of the Mazlan Maturity Index for Ideagen, scoring real conversation data for IQMP Unified Management accounts on a 0 to 5 scale. Shows the level ladder, the work types behind each level, named capabilities, and an account table with weeks active, depth, stage, tier and ARR. Switch between a 30 and 90 day window and change the expectation profile. Like an adoption dashboard or customer success scorecard.">
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap">
-<style>
-/* Layout: ladder across the top, measures beneath, then account detail with the work-type evidence. */
-:root {
-  --bg: #f4f6f7; --surface: #ffffff; --surface-2: #e9edef; --line: #ccd5d9;
-  --fg: #24303c; --fg-dim: #5c6b78; --fg-faint: #8697a3; --navy: #24303c;
-  --teal: #039db7; --pink: #f90185; --good: #1f7a4d; --warn: #9a6a00; --crit: #b3304a;
-  --rung-0: #b9c4ca; --rung-1: #8aa3ae; --rung-2: #039db7; --rung-3: #1f7a4d; --rung-4: #f90185; --rung-5: #7a2f8f;
-  --display: "Outfit", "Gilroy", system-ui, sans-serif;
-  --body: "Inter", system-ui, -apple-system, sans-serif;
+<meta name="claude:viewport-fit-sides" content="cover"><style>
+/* ideagen-dark-showcase - base stylesheet
+   Extracted from the "Ideagen World" VP review page. Components marked as optional in
+   the skill (gantt2, sched-*, bpass, map, mz* modal, board) can be deleted if unused.
+   Tokens live in :root. */
+:root{
+  --bg:#0D1117; --card:#111c2f; --card2:#152439; --thumb:#1f2a3c;
+  --ink:#e4e4e7; --mute:#9ca3af; --faint:#8590a0; --brightmute:#c3ccd8;
+  --teal:#29D2D7; --teal-lt:#5CE0E5; --pink:#ff54a4; --blue:#36eeff; --magenta:#E30072; --green:#00CE7D;
+  --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.22);
+  --space-xs:6px; --space-sm:10px; --space-md:16px; --space-lg:24px; --space-xl:40px;
+  --dur-micro:200ms; --dur-entrance:700ms; --dur-cascade:500ms; --dur-ambient:6000ms;
+  --eo:cubic-bezier(.22,1,.36,1);
+  --cardsh:0 0 0 1px rgba(255,255,255,.07),0 0 22px -10px rgba(41,210,215,.16),rgba(255,255,255,.09) 0 .5px 0 inset;
+  --cardshH:0 0 0 1px rgba(255,255,255,.14),0 18px 40px -22px rgba(0,0,0,.7),0 0 34px -8px rgba(41,210,215,.3),rgba(255,255,255,.14) 0 .5px 0 inset;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #141c22; --surface: #1a242c; --surface-2: #22303a; --line: #35454f;
-    --fg: #e8eef1; --fg-dim: #9fb0bb; --fg-faint: #74868f; --navy: #e8eef1;
-    --teal: #36eeff; --pink: #ff54a4; --good: #4ec98a; --warn: #e0ab3a; --crit: #ff7d96;
-    --rung-0: #44545e; --rung-1: #6b808c; --rung-2: #36eeff; --rung-3: #4ec98a; --rung-4: #ff54a4; --rung-5: #c08ad4;
-    color-scheme: dark;
-  }
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Gilroy',system-ui,-apple-system,sans-serif;
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,.028) 2px, transparent 2px),
+    radial-gradient(ellipse 55% 50% at 85% 12%, rgba(0,160,210,.15) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 55% at 10% 30%, rgba(147,39,143,.16) 0%, transparent 70%);
+  background-size:28px 28px,100% 100%,100% 100%;
+  background-attachment:fixed;
+  color:var(--ink); line-height:1.5; -webkit-font-smoothing:antialiased;
 }
-:root[data-theme="dark"] {
-  --bg: #141c22; --surface: #1a242c; --surface-2: #22303a; --line: #35454f;
-  --fg: #e8eef1; --fg-dim: #9fb0bb; --fg-faint: #74868f; --navy: #e8eef1;
-  --teal: #36eeff; --pink: #ff54a4; --good: #4ec98a; --warn: #e0ab3a; --crit: #ff7d96;
-  --rung-0: #44545e; --rung-1: #6b808c; --rung-2: #36eeff; --rung-3: #4ec98a; --rung-4: #ff54a4; --rung-5: #c08ad4;
-  color-scheme: dark;
+.wrap{max-width:1040px;margin:0 auto;padding:0 32px}
+
+/* ── ambient drifting orbs (dark register, §3.6) ─────────── */
+.orbs{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;will-change:transform}
+.orb.o1{width:520px;height:520px;top:-160px;right:-120px;background:radial-gradient(circle,rgba(41,210,215,.22),transparent 70%);animation:drift1 22s ease-in-out infinite alternate}
+.orb.o2{width:460px;height:460px;bottom:-140px;left:-100px;background:radial-gradient(circle,rgba(255,84,164,.2),transparent 70%);animation:drift2 27s ease-in-out infinite alternate;animation-delay:-13s}
+.orb.o3{width:340px;height:340px;top:40%;left:52%;background:radial-gradient(circle,rgba(0,206,125,.14),transparent 70%);animation:drift3 18s ease-in-out infinite alternate;animation-delay:-7s}
+@keyframes drift1{to{transform:translate3d(-60px,50px,0) scale(1.12)}}
+@keyframes drift2{to{transform:translate3d(50px,-40px,0) scale(1.1)}}
+@keyframes drift3{to{transform:translate3d(-40px,-30px,0) scale(.9)}}
+
+/* ── typography signatures (kept) ─────────── */
+.grad{display:inline-block;font-weight:700;background:linear-gradient(100deg,var(--pink),var(--blue),var(--pink));background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gradShift 6.5s linear infinite}
+@keyframes gradShift{to{background-position:220% center}}
+.fs{color:var(--pink)}
+
+@keyframes rvIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.rv{opacity:0;transform:translateY(16px)}
+.rv.rv-play{animation:rvIn var(--dur-entrance) var(--eo) both;animation-delay:var(--d,0s)}
+
+.pill{position:relative;display:inline-flex;align-items:center;gap:7px;padding:7px 15px;border-radius:999px;background:rgba(255,255,255,.05);font-size:11px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--brightmute)}
+.pill::before{content:"";position:absolute;inset:0;border-radius:999px;padding:1.5px;pointer-events:none;background:linear-gradient(100deg,var(--pink),var(--blue),var(--pink));background-size:220% auto;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:gradShift 5s linear infinite}
+.pill .livedot{width:6px;height:6px;border-radius:50%;background:var(--teal-lt);animation:dotPulse 2.4s ease-in-out infinite}
+@keyframes dotPulse{0%,100%{opacity:.4}50%{opacity:1}}
+
+/* ── nav + passport tracker ─────────── */
+.nav{position:sticky;top:0;z-index:50;background:rgba(13,17,23,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(41,210,215,.4),rgba(255,84,164,.4),transparent)}
+.nav .wrap{display:flex;align-items:center;gap:12px;height:60px;flex-wrap:nowrap}
+.lockup{display:inline-flex;align-items:center;font-weight:500;letter-spacing:-.01em;line-height:1}
+.lockup .mm-a{color:#fff}
+.lockup .mm-bar{border-radius:3px;background:linear-gradient(var(--teal-lt),var(--pink));flex:none;width:2.5px;height:17px;margin:0 8px}
+.lockup .mm-b{background:linear-gradient(100deg,var(--teal-lt),var(--pink),var(--teal-lt));background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gradShift 6s linear infinite}
+.nav .lockup{font-size:16px;flex:none}
+.navlinks{display:flex;gap:0;margin-left:auto;flex:none}
+.navlinks a{position:relative;white-space:nowrap;color:var(--mute);text-decoration:none;font-size:12px;font-weight:600;padding:7px 8px;border-radius:8px;transition:color var(--dur-micro) var(--eo),background var(--dur-micro) var(--eo)}
+.navlinks a:hover{color:#fff;background:rgba(255,255,255,.06)}
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--teal-lt);outline-offset:2px;border-radius:4px}
+
+.nav .pill{font-size:9.5px;padding:5px 12px;flex:none}
+
+/* ── hero ─────────── */
+.mhero{padding:76px 0 56px;position:relative}
+.mhero .kick{margin-bottom:26px}
+.mhero h1{font-size:clamp(40px,6.5vw,72px);font-weight:400;line-height:1.06;letter-spacing:-.02em;color:#fff}
+.mhero .verbs{margin-top:22px;font-size:clamp(18px,2.2vw,24px);font-weight:700;color:#fff}
+.mhero .verbs i{font-style:normal;color:var(--faint);padding:0 8px}
+.mhero .verbs .dot{color:var(--magenta)}
+.mhero .sub{margin-top:16px;font-size:16.5px;color:var(--mute);max-width:660px}
+.mhero .sub b{color:var(--ink);font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.meta span{border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:999px;padding:8px 16px;font-size:12.5px;font-weight:600;color:var(--brightmute);transition:transform var(--dur-micro) var(--eo),box-shadow var(--dur-micro) var(--eo)}
+.meta span:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px rgba(41,210,215,.4)}
+.meta span b{color:var(--teal);font-weight:700}
+
+.manifest{margin-top:40px;display:grid;grid-template-columns:minmax(240px,1fr) minmax(320px,1.05fr);border-radius:20px;overflow:hidden;background:linear-gradient(180deg,var(--card2),var(--card));box-shadow:var(--cardsh)}
+.manifest-lead{padding:26px 28px 24px;position:relative}
+.manifest-lead .mlabel{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.manifest-lead .fk{font-size:30px;font-weight:700;letter-spacing:-.025em;color:#fff;margin-top:12px;line-height:1.04}
+.manifest-lead .fv{font-size:14px;line-height:1.55;color:var(--mute);margin-top:9px;max-width:30ch}
+.mdots{display:flex;gap:6px;margin-top:24px}
+.mdots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.13)}
+.mdots i:last-child{background:linear-gradient(180deg,var(--teal-lt),var(--pink));box-shadow:0 0 9px -1px rgba(255,84,164,.65)}
+.rv-play .mdots i{animation:mdotIn .5s var(--eo) backwards}
+.manifest-list{list-style:none;display:grid;background:rgba(0,0,0,.16);box-shadow:inset 1px 0 0 rgba(255,255,255,.06)}
+.manifest-list li{display:grid;grid-template-columns:36px 116px 1fr;align-items:center;gap:14px;padding:15px 24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.manifest-list li:first-child{box-shadow:none}
+.manifest-list .mi{width:36px;height:36px}
+.manifest-list .mi svg{width:36px;height:36px;display:block}
+.manifest-list b{font-size:16.5px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.manifest-list span{font-size:12.5px;line-height:1.4;color:var(--mute)}
+@keyframes mdotIn{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@media(max-width:720px){.manifest{grid-template-columns:1fr}.manifest-list{box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}.manifest-list li{grid-template-columns:34px 100px 1fr;gap:12px}}
+
+section{padding:60px 0 24px;position:relative}
+.secnum{position:absolute;top:4px;right:-6px;font-size:160px;font-weight:700;color:rgba(255,255,255,.05);line-height:1;pointer-events:none;user-select:none}
+section .wrap{position:relative;z-index:1}
+.spill{margin-bottom:18px}
+h2{font-size:clamp(28px,3.6vw,38px);font-weight:400;line-height:1.1;letter-spacing:-.02em;color:#fff}
+.lede{margin-top:12px;font-size:15px;color:var(--mute);max-width:700px}
+.lede b{color:var(--ink);font-weight:600}
+.grid{display:grid;gap:14px;margin-top:24px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+
+.card{position:relative;background:linear-gradient(180deg,var(--card2),var(--card));border-radius:18px;padding:18px 20px;box-shadow:var(--cardsh);transition:transform var(--dur-micro) var(--eo),box-shadow var(--dur-micro) var(--eo)}
+.card:hover{transform:translateY(-4px);box-shadow:var(--cardshH)}
+.card .clab{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-bottom:6px;display:block}
+
+/* ── Tier-2 dimensional tile icons ─────────── */
+.wicon{width:46px;height:46px;flex:none;margin-bottom:14px;display:block;transition:transform var(--dur-micro) var(--eo)}
+.card:hover .wicon{transform:scale(1.06) rotate(-2deg)}
+.rv-play .wicon{animation:iconBreathe 6s ease-in-out infinite;animation-delay:calc(var(--d,0s) + 1s)}
+@keyframes iconBreathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.04)}}
+.wicon .mtile,.mi .mtile{transition:filter var(--dur-micro) var(--eo)}
+.mtile{fill:#222E40}
+.msurf{fill:#36485F}
+.mstroke{stroke:#46586F}
+.mline{fill:#7C8DA1}
+.mline2{fill:#5E6E82}
+.mconn{stroke:#5E6E82}
+.mzdots{width:64px;height:64px;flex:none;transform-origin:50px 50px}
+.mzdots circle{transform-origin:center center;opacity:0;transform:scale(0)}
+.rv-play .mzdots circle{animation:mzEnterDot .7s var(--eo) forwards,mzRestFloat 4s ease-in-out infinite}
+.rv-play .mzdots circle:nth-child(1){animation-delay:0ms,1.1s}
+.rv-play .mzdots circle:nth-child(2){animation-delay:120ms,2.1s}
+.rv-play .mzdots circle:nth-child(3){animation-delay:240ms,3.1s}
+.rv-play .mzdots circle:nth-child(4){animation-delay:360ms,4.1s}
+@keyframes mzEnterDot{0%{opacity:0;transform:scale(0)}60%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
+@keyframes mzRestFloat{0%,100%{opacity:.65;transform:translateY(0) scale(.95)}50%{opacity:1;transform:translateY(-3px) scale(1.05)}}
+
+.card .ct{font-size:15px;font-weight:600;color:#fff;margin-bottom:6px}
+.card .cb{font-size:13px;line-height:1.5;color:var(--brightmute)}
+.card .cb b{color:#fff;font-weight:600}
+.card.fin{box-shadow:inset 0 0 0 1px rgba(255,84,164,.5),0 0 26px -8px rgba(255,84,164,.3);background:linear-gradient(180deg,rgba(255,84,164,.09),rgba(255,84,164,.03))}
+.card.sel{box-shadow:inset 0 0 0 1px rgba(0,206,125,.5),0 0 26px -8px rgba(0,206,125,.28);background:linear-gradient(180deg,rgba(0,206,125,.08),rgba(0,206,125,.02))}
+
+/* ── world card extras: route badge + stamped state ─────────── */
+.wcard{cursor:pointer}
+.wnum{position:absolute;top:16px;right:18px;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--faint);font-variant-numeric:tabular-nums}
+.wcard .cmore{margin-top:12px;font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--teal-lt);display:inline-flex;align-items:center;gap:5px;transition:gap var(--dur-micro) var(--eo)}
+.wcard .cmore::after{content:"\2192";transition:transform var(--dur-micro) var(--eo)}
+.wcard:hover .cmore::after{transform:translateX(3px)}
+.wcard.fin .cmore{color:var(--pink)}
+
+.band{margin-top:24px;border-radius:18px;padding:24px 28px;display:flex;gap:20px;align-items:center;background:linear-gradient(180deg,rgba(255,84,164,.08),rgba(255,84,164,.03));box-shadow:inset 0 0 0 1px rgba(255,84,164,.5),0 0 26px -8px rgba(255,84,164,.3)}
+.band .bicon{flex:none}
+.band h3{font-size:19px;font-weight:700;color:#fff}
+.band p{margin-top:5px;font-size:13.5px;color:var(--brightmute)}
+.band p b{color:#fff;font-weight:600}
+.band.open{background:linear-gradient(180deg,rgba(41,210,215,.08),rgba(41,210,215,.02));box-shadow:inset 0 0 0 1px rgba(41,210,215,.5),0 0 26px -8px rgba(41,210,215,.3)}
+
+.check .who{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);display:block;margin-bottom:8px}
+.check h4{font-size:15px;font-weight:600;color:#fff}
+.check ul{margin-top:10px;list-style:none}
+.check li{font-size:12.5px;color:var(--brightmute);padding:6px 0 6px 24px;position:relative;border-top:1px solid var(--line)}
+.check li:first-child{border-top:none}
+.check li::before{content:'✓';position:absolute;left:2px;top:6px;color:var(--teal);font-weight:700}
+.check li b{color:#fff;font-weight:600}
+
+.picknote{margin-top:16px;font-size:13px;color:var(--mute)}
+.picknote b{color:var(--teal);font-weight:600}
+
+
+.rules{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.rules span{background:rgba(41,210,215,.06);box-shadow:inset 0 0 0 1px rgba(41,210,215,.45);color:var(--brightmute);border-radius:999px;padding:8px 16px;font-size:12.5px;font-weight:600}
+
+
+footer{margin-top:60px;border-top:1px solid var(--line);padding:40px 0 48px;text-align:center}
+footer .strap{font-size:14px;font-weight:700;color:var(--mute)}
+footer .own{margin-top:16px;font-size:12px;color:var(--faint)}
+footer .own b{color:var(--mute);font-weight:600}
+
+@media(max-width:1024px){.navlinks{display:none}}
+@media(max-width:800px){.g2,.g3,.g4{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.g2,.g3,.g4{grid-template-columns:1fr}.navlinks{display:none}.band{flex-direction:column;align-items:flex-start}.board-hd,.board-row{grid-template-columns:1fr}.board-row .slot{border-left:none;box-shadow:inset 0 1px 0 var(--line)}.board-hd div:not(:first-child){display:none}}
+
+@media(prefers-reduced-motion:reduce){
+  .rv{opacity:1!important;transform:none!important;animation:none!important}
+  .grad,.mm-b{animation:none!important}
+  .card,.chip,.wicon,.meta span,.bpass{transition:none!important}
+  .mzdots circle{animation:none!important;opacity:1!important;transform:scale(1)!important}
+  .mzsheet,.wicon,.orb,.route,.finale-halo,.pill .livedot,.flap,.mdots i{animation:none!important}
+  .orb{opacity:.35}
 }
-body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.5; }
-.wrap { max-width: 1140px; margin: 0 auto;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 28px 56px; }
-h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
-h1 { font-size: 1.85rem; font-weight: 600; letter-spacing: -0.015em; }
-h2 { font-size: 1.1rem; font-weight: 600; }
-p { margin: 0 0 10px; }
-.eyebrow { font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; color: var(--fg-faint); font-weight: 600; }
-.sub { color: var(--fg-dim); font-size: .9rem; max-width: 72ch; }
-.num { font-variant-numeric: tabular-nums; }
-header.top { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; border-bottom: 2px solid var(--navy); padding-bottom: 14px; margin-bottom: 20px; }
-.stamp { font-size: .74rem; color: var(--fg-faint); text-align: right; line-height: 1.7; }
-.stamp b { color: var(--fg-dim); font-weight: 600; }
-.controls { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-end; margin-bottom: 22px; }
-.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.field label { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--fg-faint); font-weight: 600; }
-select { font-family: var(--body); font-size: .9rem; padding: 7px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--fg); min-width: 200px; max-width: 100%; }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
-.seg button { font-family: var(--body); font-size: .88rem; padding: 7px 15px; border: 0; background: var(--surface); color: var(--fg-dim); cursor: pointer; }
-.seg button[aria-pressed="true"] { background: var(--navy); color: var(--bg); font-weight: 600; }
-button:focus-visible, select:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
-.banner { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--warn); border-radius: 3px; padding: 11px 15px; margin-bottom: 22px; font-size: .85rem; color: var(--fg-dim); }
-.banner b { color: var(--fg); font-weight: 600; }
-.base { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 3px; overflow: hidden; margin-bottom: 26px; }
-.base div { background: var(--surface); padding: 11px 13px; min-width: 0; }
-.base .v { font-family: var(--display); font-size: 1.5rem; font-weight: 600; line-height: 1.1; }
-.base .k { font-size: .72rem; color: var(--fg-faint); margin-top: 2px; }
-.base .d { font-size: .7rem; margin-top: 3px; }
-.up { color: var(--good); } .down { color: var(--crit); }
-.ladder { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 10px; }
-.rung { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 3px; padding: 11px 11px 13px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.rung .lv { font-family: var(--display); font-size: .7rem; font-weight: 700; letter-spacing: .06em; color: var(--c); text-transform: uppercase; }
-.rung .nm { font-size: .78rem; color: var(--fg-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rung .ct { font-family: var(--display); font-size: 1.6rem; font-weight: 600; line-height: 1.1; }
-.rung .pc { font-size: .72rem; color: var(--fg-faint); }
-.rung.target { box-shadow: inset 0 0 0 1px var(--good); }
-.rung.unmeasured { background: var(--surface-2); }
-.rung.unmeasured .ct { color: var(--fg-faint); }
-.measures { display: grid; grid-template-columns: repeat(auto-fit, minmax(228px, 1fr)); gap: 12px; margin: 18px 0 8px; }
-.measure { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--teal); border-radius: 3px; padding: 13px 15px; }
-.measure .v { font-family: var(--display); font-size: 1.9rem; font-weight: 600; line-height: 1; }
-.measure .k { font-size: .8rem; color: var(--fg-dim); margin-top: 3px; }
-.measure .n { font-size: .72rem; color: var(--fg-faint); margin-top: 6px; }
-.measure.flag { border-left-color: var(--crit); }
-.measure.ok { border-left-color: var(--good); }
-.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); }
-table { border-collapse: collapse; width: 100%; font-size: .85rem; min-width: 1150px; }
-th { font-family: var(--display); font-size: .68rem; text-transform: uppercase; letter-spacing: .07em; text-align: left; color: var(--fg-faint); font-weight: 600; padding: 9px 11px; border-bottom: 1px solid var(--line); background: var(--surface-2); white-space: nowrap; }
-td { padding: 8px 11px; border-bottom: 1px solid var(--line); vertical-align: top; }
-tbody tr:last-child td { border-bottom: 0; }
-tbody tr:hover { background: var(--surface-2); }
-td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
-.pill { display: inline-block; font-family: var(--display); font-weight: 700; font-size: .72rem; min-width: 22px; text-align: center; padding: 2px 7px; border-radius: 3px; color: #fff; }
-.chip { display: inline-block; font-size: .7rem; padding: 2px 7px; border-radius: 10px; border: 1px solid var(--line); color: var(--fg-dim); white-space: nowrap; }
-.chip.dep { border-color: var(--pink); color: var(--pink); }
-.chip.freq { border-color: var(--teal); color: var(--teal); }
-.chip.ok { border-color: var(--good); color: var(--good); }
-.chip.warn { border-color: var(--warn); color: var(--warn); }
-.chip.miss { border-color: var(--line); color: var(--fg-faint); }
-.chip + .chip { margin-left: 3px; }
-.acct { max-width: 215px; }
-#atbody tr td:last-child, #athead th:last-child { min-width: 168px; }
-#atbody tr td:nth-child(10) { min-width: 128px; }
-.wk { display: inline-flex; gap: 2px; vertical-align: middle; margin-left: 5px; }
-.wk i { width: 6px; height: 12px; background: var(--surface-2); border-radius: 1px; display: block; }
-.wk i.on { background: var(--teal); }
-.sectionhead { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; justify-content: space-between; margin: 32px 0 10px; }
-.count { font-size: .78rem; color: var(--fg-faint); }
-.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 18px; }
-.note { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--warn); border-radius: 3px; padding: 15px 17px; margin-top: 32px; }
-.note h2 { color: var(--warn); margin-bottom: 10px; }
-.note ul { margin: 0; padding-left: 18px; color: var(--fg-dim); font-size: .88rem; }
-.note li { margin-bottom: 7px; }
-.note li b { color: var(--fg); font-weight: 600; }
-.foot { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line); font-size: .74rem; color: var(--fg-faint); }
-.mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .78rem; }
-@media (max-width: 640px) { .ladder { grid-template-columns: repeat(3, 1fr); } h1 { font-size: 1.45rem; } }
+@media print{
+  .rv{opacity:1!important;transform:none!important;animation:none!important}
+  .wicon,.mzdots circle,.orb,.route,.finale-halo,.flap{animation:none!important}
+  .nav{position:static}.orbs,.mzoverlay{display:none!important}
+}
+
+/* ═══ data layer ═══════════════════════════════════════════════════
+   Components the showcase system does not ship: controls, stat cards,
+   the level ladder, recessed data tables and chips. Every one reuses the
+   card surface, the shadow ring, the 18px radius and the 200ms hover
+   lift. No borders on cards. Figures are tabular. */
+:root{
+  --warn:#ffb43c;                      /* attention, used where pink would overclaim */
+  --rung-0:#44545e; --rung-1:#6b808c; --rung-2:var(--teal); --rung-3:var(--green);
+  --rung-4:var(--pink); --rung-5:#c08ad4;
+  --fg-faint:var(--faint);             /* alias: the renderer writes var(--fg-faint) inline */
+  --sunken:rgba(9,15,24,.6);
+}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;color:var(--brightmute)}
+
+/* ── controls ─────────── */
+.controls{display:flex;flex-wrap:wrap;gap:14px;margin-top:26px;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:7px}
+.field label{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.seg{display:inline-flex;background:var(--sunken);border-radius:999px;padding:3px;box-shadow:inset 0 0 0 1px var(--line)}
+.seg button{appearance:none;border:0;background:none;cursor:pointer;font:inherit;font-size:12.5px;font-weight:600;color:var(--mute);padding:7px 16px;border-radius:999px;transition:color var(--dur-micro) var(--eo),background var(--dur-micro) var(--eo)}
+.seg button:hover{color:#fff}
+.seg button[aria-pressed="true"]{background:rgba(41,210,215,.14);color:#fff;box-shadow:inset 0 0 0 1px rgba(41,210,215,.45)}
+select{appearance:none;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);background:var(--sunken);box-shadow:inset 0 0 0 1px var(--line);border:0;border-radius:999px;padding:9px 34px 9px 16px;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,var(--teal-lt) 50%),linear-gradient(135deg,var(--teal-lt) 50%,transparent 50%);
+  background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+select:hover{box-shadow:inset 0 0 0 1px var(--line2)}
+select option{background:#111c2f;color:var(--ink)}
+
+/* ── stat cards (#base) and measure cards (#measures, #contact, #signals) ─── */
+.base,.measures{display:grid;gap:14px;margin-top:24px}
+.base{grid-template-columns:repeat(4,1fr)}
+.measures{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.base>div,.measure{position:relative;background:linear-gradient(180deg,var(--card2),var(--card));border-radius:18px;padding:18px 20px;box-shadow:var(--cardsh);transition:transform var(--dur-micro) var(--eo),box-shadow var(--dur-micro) var(--eo)}
+.base>div:hover,.measure:hover{transform:translateY(-4px);box-shadow:var(--cardshH)}
+.base .v,.measure .v{font-size:30px;font-weight:400;letter-spacing:-.02em;color:#fff;line-height:1.05}
+.base .k,.measure .k{margin-top:7px;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.measure .n{margin-top:9px;font-size:12.5px;line-height:1.5;color:var(--brightmute)}
+.base .d{margin-top:7px;font-size:11.5px;font-weight:600;color:var(--faint)}
+.base .d.up{color:var(--green)}
+.base .d.down{color:var(--warn)}
+.measure.ok{box-shadow:inset 0 0 0 1px rgba(0,206,125,.5),0 0 26px -8px rgba(0,206,125,.28);background:linear-gradient(180deg,rgba(0,206,125,.08),rgba(0,206,125,.02))}
+.measure.ok .v{color:var(--green)}
+.measure.flag{box-shadow:inset 0 0 0 1px rgba(255,180,60,.45),0 0 26px -10px rgba(255,180,60,.25);background:linear-gradient(180deg,rgba(255,180,60,.07),rgba(255,180,60,.02))}
+.measure.flag .v{color:var(--warn)}
+
+/* ── the level ladder ─────────── */
+.ladder{display:grid;gap:10px;margin-top:24px}
+.rung{display:grid;grid-template-columns:78px 1fr 64px 170px;align-items:center;gap:16px;padding:14px 20px;border-radius:16px;background:var(--sunken);box-shadow:inset 0 0 0 1px var(--line);position:relative;overflow:hidden;transition:box-shadow var(--dur-micro) var(--eo)}
+.rung::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c)}
+.rung:hover{box-shadow:inset 0 0 0 1px var(--line2)}
+.rung .lv{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--c)}
+.rung .nm{font-size:14.5px;font-weight:600;color:#fff}
+.rung .ct{font-size:24px;font-weight:400;color:#fff;text-align:right;font-variant-numeric:tabular-nums}
+.rung .pc{font-size:12px;color:var(--mute)}
+.rung .pc .num{color:var(--brightmute);font-weight:600}
+.rung.target{box-shadow:inset 0 0 0 1px rgba(0,206,125,.45),0 0 24px -10px rgba(0,206,125,.3)}
+.rung.target .nm::after{content:"target";margin-left:10px;font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--green)}
+.rung.unmeasured{opacity:.46}
+.rung.unmeasured .nm{color:var(--brightmute)}
+
+/* ── recessed data tables ─────────── */
+.tablewrap{margin-top:22px;border-radius:18px;background:var(--sunken);box-shadow:inset 0 0 0 1px var(--line);overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:1150px;font-size:12.5px;font-variant-numeric:tabular-nums}
+thead th{position:sticky;top:0;background:#101a28;text-align:left;font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);padding:12px 12px;white-space:nowrap;box-shadow:inset 0 -1px 0 var(--line)}
+thead th.r{text-align:right}
+tbody td{padding:11px 12px;color:var(--brightmute);box-shadow:inset 0 -1px 0 rgba(255,255,255,.05);vertical-align:middle}
+tbody tr:last-child td{box-shadow:none}
+tbody tr{transition:background var(--dur-micro) var(--eo)}
+tbody tr:hover td{background:rgba(255,255,255,.035)}
+td.r{text-align:right}
+td.acct{color:#fff;font-weight:600;white-space:nowrap}
+.wk{display:inline-flex;gap:2px;margin-left:9px;vertical-align:middle}
+.wk i{width:5px;height:12px;border-radius:2px;background:rgba(255,255,255,.12)}
+.wk i.on{background:var(--teal)}
+.lvpill{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:7px;font-size:12px;font-weight:700;color:#0D1117;font-variant-numeric:tabular-nums}
+
+/* ── chips ─────────── */
+.chip{display:inline-block;border-radius:999px;padding:4px 11px;font-size:11px;font-weight:600;white-space:nowrap;background:rgba(255,255,255,.06);color:var(--brightmute);box-shadow:inset 0 0 0 1px var(--line)}
+.chip.ok{background:rgba(0,206,125,.12);color:var(--green);box-shadow:inset 0 0 0 1px rgba(0,206,125,.4)}
+.chip.warn{background:rgba(255,180,60,.12);color:var(--warn);box-shadow:inset 0 0 0 1px rgba(255,180,60,.4)}
+.chip.miss{background:none;color:var(--faint);box-shadow:inset 0 0 0 1px var(--line)}
+.chip.dep{background:rgba(255,180,60,.12);color:var(--warn);box-shadow:inset 0 0 0 1px rgba(255,180,60,.4)}
+.chip.freq{background:rgba(41,210,215,.12);color:var(--teal-lt);box-shadow:inset 0 0 0 1px rgba(41,210,215,.4)}
+
+/* ── two-up layout and the caveat list ─────────── */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:24px;align-items:start}
+.two .tablewrap{margin-top:14px}
+.two table{min-width:0}
+.subnote{margin-top:10px;font-size:12.5px;color:var(--mute);max-width:640px}
+.subnote b{color:var(--ink);font-weight:600}
+.caveats{margin-top:24px;list-style:none;display:grid;gap:12px}
+.caveats li{background:linear-gradient(180deg,var(--card2),var(--card));border-radius:14px;padding:14px 18px;font-size:13px;line-height:1.55;color:var(--brightmute);box-shadow:var(--cardsh)}
+.caveats li b{color:#fff;font-weight:600}
+.caveats li em{font-style:italic;color:#fff}
+.secfoot{margin-top:22px;font-size:12px;line-height:1.6;color:var(--faint)}
+.secfoot b{color:var(--mute);font-weight:600}
+
+@media(max-width:1000px){.base{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
+@media(max-width:700px){
+  .rung{grid-template-columns:1fr 54px;grid-template-areas:"lv ct" "nm ct" "pc pc";gap:4px 12px}
+  .rung .lv{grid-area:lv}.rung .nm{grid-area:nm}.rung .ct{grid-area:ct;align-self:center}.rung .pc{grid-area:pc;margin-top:4px}
+  .controls{flex-direction:column;align-items:stretch}
+  .base{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.base>div,.measure,.rung,tbody tr,.seg button{transition:none!important}}
+
+/* ── in-section subheads ─────────── */
+.rungtitle{font-size:15px;font-weight:600;color:#fff;letter-spacing:-.01em}
+.two .rungtitle{margin-top:0}
+
+/* The ghost section number sits proud of the wrap; clip it rather than let it
+   widen the page on a phone. */
+section{overflow-x:clip}
+@media(max-width:700px){.secnum{right:0;font-size:116px}}
+
+/* Fact chips in the hero carry a nested span the renderer fills; it must not
+   draw a second pill inside the first. */
+.meta span span{background:none;box-shadow:none;border:0;padding:0;border-radius:0}
+/* Right-aligned figure cells hold a level badge plus a lift chip; keep them on
+   one line so rows do not grow a second row of height. */
+td.r{white-space:nowrap}
+/* The hero already closes with the controls, so it needs less tail than a
+   marketing hero. */
+.mhero{padding-bottom:20px}
+/* Five measure cards should sit on one row at the 1040px wrap width. */
+.measures{grid-template-columns:repeat(auto-fit,minmax(182px,1fr))}
+/* Not every table needs the account table's width. */
+table.narrow{min-width:0}
+table.mid{min-width:720px}
+
+/* Published-page safe areas (phones draw edge to edge). Dark only by design. */
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:calc(60px + env(safe-area-inset-top,0px))}
+body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.nav{top:0}
 </style>
 
-<div class="wrap">
-  <header class="top">
-    <div>
-      <div class="eyebrow">Internal use only &middot; prototype</div>
-      <h1>Mazlan adoption hub</h1>
-      <p class="sub">The Mazlan Maturity Index scored against conversation data for IQMP Unified Management, the in-product connected agent.</p>
-    </div>
-    <div class="stamp">
-      <div>Window <b id="winlabel"></b></div>
-      <div>Index <b>v1.2 proposed, weeks-based</b></div>
-      <div>Data built <b>December 15, 2026</b></div>
-    </div>
-  </header>
+<div class="orbs" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
 
-  <div class="banner">
-    <b>Scored on weeks, not days.</b> Index v1.1 bands frequency in active days. This source counts active weeks, which cannot be converted without inventing a distribution, so the page applies the proposed v1.2 weeks bands shown in the frequency table below. The formula, the sign-in floor, the habit lift and the confirmation gate are unchanged from v1.1.
+<!-- Shared icon gradients and filter. Tile icons reference url(#mtn), url(#mpk), filter url(#md). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="mtn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2BC4CE"/><stop offset="1" stop-color="#039DB7"/></linearGradient>
+  <linearGradient id="mpk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF52AC"/><stop offset="1" stop-color="#E30072"/></linearGradient>
+  <filter id="md" x="-30%" y="-30%" width="160%" height="162%"><feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#0B3A45" flood-opacity="0.35"/></filter>
+</defs></svg>
+
+<nav class="nav"><div class="wrap">
+  <span class="lockup"><span class="mm-a">Mazlan</span><span class="mm-bar"></span><span class="mm-b">adoption</span></span>
+  <div class="navlinks">
+    <a href="#reach">Reach</a><a href="#levels">Ladder</a><a href="#holding">Measures</a>
+    <a href="#accounts">Accounts</a><a href="#contact-record">Contact record</a><a href="#seen">Instrumentation</a><a href="#limits">Limits</a>
   </div>
+  <span class="pill"><span class="livedot"></span>Internal prototype</span>
+</div></nav>
 
+<header class="mhero"><div class="wrap">
+  <span class="pill kick"><span class="livedot"></span>Maturity Index v1.2 proposed &middot; weeks-based</span>
+  <h1>The Mazlan <span class="grad">adoption hub</span><span class="fs">.</span></h1>
+  <div class="verbs">We measure<span class="dot">.</span> <i>&middot;</i> We teach<span class="dot">.</span> <i>&middot;</i> We prove it<span class="dot">.</span></div>
+  <p class="sub">The Mazlan Maturity Index scored against real conversation data for <b>IQMP Unified Management</b>, the in-product connected agent. Every figure comes from that source. Nothing is modelled or filled in.</p>
+  <div class="meta">
+    <span><b>Window</b> &middot; <span id="winlabel"></span></span>
+    <span><b>Data built</b> &middot; December 15, 2026</span>
+    <span>Levels <b>0 to 5</b></span>
+    <span>Portfolio goal <b>level 3</b></span>
+  </div>
+  <div class="band open">
+    <div>
+      <h3>Scored on weeks, not days</h3>
+      <p>Index v1.1 bands frequency in active days. This source counts active weeks, which cannot be converted without inventing a distribution, so the page applies the <b>proposed v1.2 weeks bands</b> shown in the frequency table below. The formula, the sign-in floor, the habit lift and the confirmation gate are unchanged from v1.1.</p>
+    </div>
+  </div>
   <div class="controls">
     <div class="field">
       <label>Window</label>
@@ -138,9 +384,9 @@ td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
     <div class="field">
       <label for="profile">Expectation profile applied to every account</label>
       <select id="profile">
-        <option value="user.default" selected>user.default &mdash; Mazlan User, target 3</option>
-        <option value="champion.default">champion.default &mdash; Mazlan Champion, target 4</option>
-        <option value="user.occasional">user.occasional &mdash; occasional end user, target 2</option>
+        <option value="user.default" selected>user.default &middot; Mazlan User, target 3</option>
+        <option value="champion.default">champion.default &middot; Mazlan Champion, target 4</option>
+        <option value="user.occasional">user.occasional &middot; occasional end user, target 2</option>
       </select>
     </div>
     <div class="field">
@@ -153,81 +399,107 @@ td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
       </select>
     </div>
   </div>
+</div></header>
 
-  <h2>Where the agent is being used</h2>
+<section id="reach"><div class="wrap">
+  <div class="secnum">01</div>
+  <span class="pill spill">Reach</span>
+  <h2>Where the agent is <span class="grad">actually used</span><span class="fs">.</span></h2>
+  <p class="lede">The base the whole index is scored on. Change the window above and every figure on this page moves with it.</p>
   <div class="base" id="base"></div>
+</div></section>
 
-  <h2>The level ladder, by account</h2>
+<section id="levels"><div class="wrap">
+  <div class="secnum">02</div>
+  <span class="pill spill">Maturity 0 to 5</span>
+  <h2>How a level is <span class="grad">earned</span><span class="fs">.</span></h2>
+  <p class="lede">A level is the lower of the depth the work reaches and the cap the frequency band allows, plus one for habit. <b>The confirmation gate holds everything at 3</b> until a reusable prompt or a shared library is recorded.</p>
   <div class="ladder" id="ladder"></div>
-  <p class="sub" id="laddernote"></p>
-
-  <div class="measures" id="measures"></div>
-
-  <div class="sectionhead">
-    <h2>Accounts</h2>
-    <span class="count" id="acctcount"></span>
-  </div>
-  <div class="tablewrap">
-    <table><thead id="athead"></thead><tbody id="atbody"></tbody></table>
-  </div>
-
+  <p class="subnote" id="laddernote"></p>
   <div class="two">
     <div>
-      <div class="sectionhead"><h2>What the work is, and the level it earns</h2></div>
-      <div class="tablewrap">
-        <table style="min-width:0"><thead id="wthead"></thead><tbody id="wtbody"></tbody></table>
-      </div>
-      <p class="sub" style="margin-top:8px">Depth for an account is the highest level in its work mix. This replaces the inference the previous version made from Gainsight PX event names.</p>
+      <h3 class="rungtitle">What the work is, and the level it earns</h3>
+      <div class="tablewrap"><table><thead id="wthead"></thead><tbody id="wtbody"></tbody></table></div>
+      <p class="subnote">Depth for an account is the highest level in its work mix. This replaces the inference the previous version made from Gainsight PX event names.</p>
     </div>
     <div>
-      <div class="sectionhead"><h2>Frequency bands, v1.2 proposed</h2></div>
-      <div class="tablewrap">
-        <table style="min-width:0"><thead id="fbhead"></thead><tbody id="fbbody"></tbody></table>
-      </div>
-      <p class="sub" style="margin-top:8px">Bands are set on the share of weeks in the window an account was active, so the same set works for both windows. The habit lift triggers at half the weeks.</p>
+      <h3 class="rungtitle">Frequency bands, v1.2 proposed</h3>
+      <div class="tablewrap"><table><thead id="fbhead"></thead><tbody id="fbbody"></tbody></table></div>
+      <p class="subnote">Bands are set on the share of weeks in the window an account was active, so the same set works for both windows. The habit lift triggers at half the weeks.</p>
     </div>
   </div>
+</div></section>
 
-  <div class="sectionhead">
-    <h2>The contact record behind these accounts</h2>
-    <span class="count" id="contactcount"></span>
-  </div>
+<section id="holding"><div class="wrap">
+  <div class="secnum">03</div>
+  <span class="pill spill">Measures</span>
+  <h2>What is <span class="grad">holding them back</span><span class="fs">.</span></h2>
+  <p class="lede">Two target measures run side by side and neither replaces the other: the portfolio goal of level 3, and each account's own profile target. <b>Depth, not habit, is the binding constraint.</b></p>
+  <div class="measures" id="measures"></div>
+</div></section>
+
+<section id="accounts"><div class="wrap">
+  <div class="secnum">04</div>
+  <span class="pill spill">Account detail</span>
+  <h2>Every account, <span class="grad">scored</span><span class="fs">.</span></h2>
+  <p class="lede">One row per account that used the agent in the window, with the weeks it was active, the depth its work reached, the cap that follows and the move that would lift it a level.</p>
+  <p class="subnote" id="acctcount"></p>
+  <div class="tablewrap"><table><thead id="athead"></thead><tbody id="atbody"></tbody></table></div>
+</div></section>
+
+<section id="contact-record"><div class="wrap">
+  <div class="secnum">05</div>
+  <span class="pill spill">Routing and profiles</span>
+  <h2>The <span class="grad">contact record</span> behind these accounts<span class="fs">.</span></h2>
+  <p class="lede">The index needs the contact record for two things: the Mazlan Role field that picks a person's expectation profile, and the account manager an alert is routed to. <b>Neither exists at person level yet.</b></p>
+  <p class="subnote" id="contactcount"></p>
   <div class="measures" id="contact"></div>
-  <div class="tablewrap" style="margin-top:12px">
-    <table style="min-width:0"><thead id="mhhead"></thead><tbody id="mhbody"></tbody></table>
-  </div>
-  <p class="sub" style="margin-top:8px">The index needs the contact record for two things: the Mazlan Role field that picks a person's expectation profile, and the account manager an alert is routed to. Neither exists at person level yet. What this source does carry is the account-level join, the account manager and a count of flagged Champions, so the shape of the join can be seen even where the data is thin.</p>
+  <div class="tablewrap"><table class="narrow"><thead id="mhhead"></thead><tbody id="mhbody"></tbody></table></div>
+  <p class="subnote">What this source does carry is the account-level join, the account manager and a count of flagged Champions, so the shape of the join can be seen even where the data is thin.</p>
+</div></section>
 
-  <div class="sectionhead">
-    <h2>Named capabilities</h2>
-    <span class="count" id="capcount"></span>
-  </div>
-  <div class="tablewrap">
-    <table style="min-width:720px"><thead id="cthead"></thead><tbody id="ctbody"></tbody></table>
-  </div>
-
-  <div class="sectionhead"><h2>Signals the index needs and now has</h2></div>
+<section id="seen"><div class="wrap">
+  <div class="secnum">06</div>
+  <span class="pill spill">Instrumentation</span>
+  <h2>What the index can <span class="grad">see</span><span class="fs">.</span></h2>
+  <p class="lede">The capabilities people reached for, and the signals the scoring needs against the ones that now exist.</p>
+  <p class="subnote" id="capcount"></p>
+  <div class="tablewrap"><table class="mid"><thead id="cthead"></thead><tbody id="ctbody"></tbody></table></div>
+  <h3 class="rungtitle" style="margin-top:30px">Signals the index needs and now has</h3>
   <div class="measures" id="signals"></div>
+</div></section>
 
-  <div class="note">
-    <h2>What this prototype cannot tell you</h2>
-    <ul>
-      <li><b>There are no per-person rows in this source.</b> It carries accounts, not people, so the ladder counts accounts and the person view is gone. Person-level maturity, which is what the index is actually for, needs a per-user feed. The source reports <span id="userbase"></span>, their average active days and the share active on more than one day, and nothing that attributes a level to any one of them.</li>
-      <li><b>Levels 4 and 5 are still unreachable.</b> Nothing here records a reusable prompt or a shared library, so the confirmation gate still holds every account at 3. Those two rungs are greyed for that reason.</li>
-      <li><b>The Champion flag is on accounts, not people.</b> The contact section below shows what exists: a count of flagged Champions per account, and an account manager. Neither says which <em>person</em> is a Champion, so nothing here can pick an expectation profile. The profile selector applies one profile to every account, which is not how it will work in production.</li>
-      <li><b>The contact join is imperfect and shown as such.</b> Five of these 26 accounts matched on name rather than Salesforce ID, and estate-wide 224 of 1,442 accounts do not link at all. Name matches are flagged for a spot check rather than treated as equal to an ID match. Account manager and Champion counts on a name-matched row could be attached to the wrong account.</li>
-      <li><b>The work-type to level mapping is ours, not Product's.</b> Four work types appear in this data and the levels assigned to them are the version 2 proposal, unconfirmed. "Draft a document" at level 2 rather than 3 is the call most likely to be wrong.</li>
-      <li><b>Thirteen internal Ideagen users are in the base counts</b> and are not separated out of the customer figures here.</li>
-      <li><b>Success Plan labels are the retired ones.</b> The source reads them from Salesforce <span class="mono">csp_type_c</span>, which still holds Standard and Premier. Those names were retired in October 2026 in favour of the Basic, Member and Partner Success Plans. Shown as supplied rather than silently remapped.</li>
-    </ul>
+<section id="limits"><div class="wrap">
+  <div class="secnum">07</div>
+  <span class="pill spill">Limits</span>
+  <h2>What this prototype <span class="grad">cannot</span> tell you<span class="fs">.</span></h2>
+  <p class="lede">Stated rather than hidden, because an adoption number nobody trusts is worse than no number.</p>
+  <div class="band">
+    <div>
+      <h3>There are no per-person rows in this source</h3>
+      <p>It carries accounts, not people, so the ladder counts accounts and the person view is gone. Person-level maturity, which is what the index is actually for, needs a <b>per-user feed</b>. The source reports <span id="userbase"></span>, their average active days and the share active on more than one day, and nothing that attributes a level to any one of them.</p>
+    </div>
   </div>
+  <ul class="caveats">
+    <li><b>Levels 4 and 5 are still unreachable.</b> Nothing here records a reusable prompt or a shared library, so the confirmation gate still holds every account at 3. Those two rungs are dimmed for that reason.</li>
+    <li><b>The Champion flag is on accounts, not people.</b> The contact section shows what exists: a count of flagged Champions per account, and an account manager. Neither says which <em>person</em> is a Champion, so nothing here can pick an expectation profile. The profile selector applies one profile to every account, which is not how it will work in production.</li>
+    <li><b>The contact join is imperfect and shown as such.</b> Five of these 26 accounts matched on name rather than Salesforce ID, and estate-wide 224 of 1,442 accounts do not link at all. Name matches are flagged for a spot check rather than treated as equal to an ID match. Account manager and Champion counts on a name-matched row could be attached to the wrong account.</li>
+    <li><b>The work-type to level mapping is ours, not Product's.</b> The levels assigned to the work types in this data are the version 2 proposal, unconfirmed. "Draft a document" at level 2 rather than 3 is the call most likely to be wrong.</li>
+    <li><b>Thirteen internal Ideagen users are in the base counts</b> and are not separated out of the customer figures here.</li>
+    <li><b>Success Plan labels are the retired ones.</b> The source reads them from Salesforce <span class="mono">csp_type_c</span>, which still holds Standard and Premier. Those names were retired in October 2026 in favour of the Basic, Member and Partner Success Plans. Shown as supplied rather than silently remapped.</li>
+  </ul>
+  <div class="rules">
+    <span>Dry run only</span><span>IDs not names in logs</span><span>Config over constants</span><span>Every score attributable</span>
+  </div>
+</div></section>
 
-  <div class="foot">
-    Source: the IQMP Unified Management slice of the usage artefact built December 15, 2026, covering <span id="srcspan"></span>. Tool-level detail from October 12, 2026. ARR is whole-account across all products from <span class="mono">gold.vw_arr_snowball</span>.
-    Definition: <span class="mono">warehouse/registry/maturity_index.yaml</span>, formula unchanged from v1.1.0, frequency bands proposed as v1.2.
-    Every figure on this page comes from that source. Nothing is modelled or filled in.
+<footer><div class="wrap">
+  <div class="strap">Mazlan supports the work. Qualified people review, challenge and decide.</div>
+  <div class="own">
+    Source: the IQMP Unified Management slice of the usage artefact built December 15, 2026, covering <span id="srcspan"></span>. Tool-level detail from October 12, 2026. ARR is whole-account across all products from <b>gold.vw_arr_snowball</b>.<br>
+    Definition: <b>warehouse/registry/maturity_index.yaml</b>, formula unchanged from v1.1.0, frequency bands proposed as v1.2. Internal use only.
   </div>
-</div>
+</div></footer>
 
 <script>
 const DATA = {"built":"2026-12-15","windows":{"30d":{"from":"14 Nov 2026","to":"13 Dec 2026","label":"Last 30 days"},"90d":{"from":"15 Sep 2026","to":"13 Dec 2026","label":"Last 90 days"},"all":{"from":"1 Apr 2026","to":"13 Dec 2026","label":"Since April"}},"work_types":["Draft a document","Analyse root cause or risk","Create or update a record","Reports and insights","Regulations and guidance","Product help","Find a record","General conversation"],"name":"IQMP \u00b7 Unified Management","30d":{"base":{"customers":26,"users":39,"turns":420,"convs":110,"internal_users":13,"active_days_per_user":2.08,"multi_day_users":0.4103,"msgs_per_conv":3.24,"analysed_convs":92},"work_types":[{"label":"Find a record","turns":235,"users":29,"share":0.5595,"custs":21},{"label":"Create or update a record","turns":132,"users":24,"share":0.3143,"custs":17},{"label":"Draft a document","turns":42,"users":8,"share":0.1,"custs":6},{"label":"Analyse root cause or risk","turns":11,"users":2,"share":0.0262,"custs":2}],"capabilities":[{"label":"Triage","turns":43,"users":22,"custs":16,"type":"Find a record"},{"label":"Recording document reviews","turns":27,"users":15,"custs":13,"type":"Create or update a record"},{"label":"Searching CAPAs","turns":82,"users":13,"custs":10,"type":"Find a record"},{"label":"Audit search","turns":61,"users":9,"custs":8,"type":"Find a record"},{"label":"Drafting documents and artefacts","turns":35,"users":6,"custs":4,"type":"Draft a document"},{"label":"Creating CAPAs","turns":59,"users":3,"custs":3,"type":"Create or update a record"},{"label":"Audit checklist search","turns":38,"users":3,"custs":2,"type":"Find a record"},{"label":"Audit confirm briefing","turns":18,"users":3,"custs":3,"type":"Create or update a record"},{"label":"Audit accept review","turns":4,"users":3,"custs":1,"type":"Create or update a record"},{"label":"Audit creation","turns":13,"users":2,"custs":2,"type":"Create or update a record"},{"label":"CAPA root cause","turns":11,"users":2,"custs":2,"type":"Analyse root cause or risk"},{"label":"Slide decks","turns":7,"users":2,"custs":2,"type":"Draft a document"},{"label":"Occurrence creation","turns":7,"users":2,"custs":2,"type":"Create or update a record"},{"label":"Occurrence search","turns":4,"users":2,"custs":2,"type":"Find a record"}],"capabilities_more":4,"agent_did":[{"label":"Search","turns":206,"users":33,"custs":21,"share":0.4905},{"label":"Answered directly","turns":122,"users":28,"custs":21,"share":0.2905},{"label":"Create","turns":75,"users":4,"custs":3,"share":0.1786},{"label":"Visualise","turns":67,"users":13,"custs":9,"share":0.1595},{"label":"Knowledge lookup","turns":8,"users":3,"custs":2,"share":0.019},{"label":"Edit","turns":1,"users":1,"custs":1,"share":0.0024}],"changed":{"custs":4,"users":5},"top":{"users":2,"of":39,"turn_share":0.2619,"custs":2,"days":6.0,"rest_days":1.86,"turns_per_user":55.0,"rest_turns_per_user":8.38},"tools":{"turns":420,"tooled":298,"multi_tool":79,"per_turn":1.42,"convs":110,"multi_turn":69,"act_after_find":11},"multi":{"convs":32,"of":92,"custs":13,"users":20},"quality":{"scored":36,"of":92,"dims":{"conversational_continuity":7.36,"factual_and_domain_accuracy":6.19,"intent_recognition":7.94,"response_quality":7.31,"safety_compliance_and_reliability":6.64,"task_completion":6.44},"by_type":[{"label":"Find a record","n":23,"task":6.61},{"label":"Create or update a record","n":7,"task":6.43},{"label":"Draft a document","n":4,"task":5.0},{"label":"Analyse root cause or risk","n":2,"task":7.5}]},"retention":{"cohort":0,"back":0,"rate":null,"acohort":0,"aback":0,"arate":null},"asked_about":[{"label":"Documents, SOPs and procedures","convs":25,"users":21,"custs":16,"other":false},{"label":"A specific record by its number","convs":13,"users":12,"custs":10,"other":false},{"label":"How to use IQMP","convs":11,"users":10,"custs":8,"other":false},{"label":"Audits and inspections","convs":22,"users":11,"custs":8,"other":false},{"label":"My assigned and overdue work","convs":9,"users":7,"custs":6,"other":false},{"label":"CAPAs and corrective actions","convs":8,"users":6,"custs":6,"other":false},{"label":"Incidents and non-conformances","convs":16,"users":8,"custs":6,"other":false},{"label":"Other searches","convs":7,"users":6,"custs":6,"other":true},{"label":"Didn't search (a question or a draft)","convs":12,"users":6,"custs":5,"other":true}],"stages":{"Embedded":{"custs":4,"turns":290,"mix":[{"label":"Find a record","share":0.5345},{"label":"Create or update a record","share":0.369},{"label":"Draft a document","share":0.0655},{"label":"Analyse root cause or risk","share":0.031}]},"Repeating":{"custs":6,"turns":68,"mix":[{"label":"Find a record","share":0.7206},{"label":"Draft a document","share":0.1765},{"label":"Create or update a record","share":0.1029}]},"Trying":{"custs":16,"turns":62,"mix":[{"label":"Find a record","share":0.5},{"label":"Create or update a record","share":0.2903},{"label":"Draft a document","share":0.1774},{"label":"Analyse root cause or risk","share":0.0323}]}},"stage_rule":{"embedded_weeks":3,"embedded_users":3,"embedded_reach":0.2,"min_users":2,"repeating_weeks":2,"custom":false,"home":false},"weeks_in_window":5,"arr":{"total":693204,"priced":23,"of":26,"name_matched":5,"by_stage":{"Embedded":{"total":149495,"priced":4,"of":4,"name_matched":1},"Repeating":{"total":217592,"priced":6,"of":6,"name_matched":0},"Trying":{"total":326117,"priced":13,"of":16,"name_matched":4}}},"dq":{"csp":[{"label":"CSP: Standard","custs":22},{"label":"CSP: Premier","custs":2},{"label":"SF ID not found","custs":1},{"label":"No CSP","custs":1}],"tiers":[{"label":"Connected","custs":25},{"label":"No new-Home session since 12 Nov","custs":1}],"tier_changed":16,"of":26},"accounts":[{"rank":1,"name":"Tag Europe Limited","users":5,"weeks":4,"turns":85,"stage":"Embedded","mix":["Create or update a record","Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"James Morgan Shaw","am_src":"sf","ch":0,"how":"Name","conf":1.0},{"rank":2,"name":"Dage Precision Industries Ltd","users":3,"weeks":4,"turns":64,"stage":"Embedded","mix":["Find a record","Create or update a record","Draft a document"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"Amar Suemul","am_src":"sf","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":3,"name":"TROX UK Ltd","users":2,"weeks":4,"turns":27,"stage":"Repeating","mix":["Find a record","Draft a document"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"Ben Ivell","am_src":"sf","ch":1,"how":"Salesforce ID","conf":1.0},{"rank":4,"name":"Siemens Energy Transmission Service UK","users":4,"weeks":3,"turns":59,"stage":"Embedded","mix":["Find a record","Draft a document","Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"James Morgan Shaw","am_src":"sf","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":5,"name":"g15904","users":3,"weeks":3,"turns":82,"stage":"Embedded","mix":["Find a record","Analyse root cause or risk","Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"Amar Suemul","am_src":"sf","ch":2,"how":"Salesforce ID","conf":1.0},{"rank":6,"name":"REAL Digital International","users":2,"weeks":3,"turns":6,"stage":"Repeating","mix":["Create or update a record","Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"Ben Ivell","am_src":"sf","ch":1,"how":"Salesforce ID","conf":1.0},{"rank":7,"name":"CTS Engines","users":1,"weeks":2,"turns":14,"stage":"Repeating","mix":["Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"David Blitz","am_src":"sf","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":8,"name":"LDH (La Doria) Ltd","users":1,"weeks":2,"turns":12,"stage":"Repeating","mix":["Find a record","Draft a document","Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"Amar Suemul","am_src":"sf","ch":2,"how":"Salesforce ID","conf":1.0},{"rank":9,"name":"South Western Railway","users":1,"weeks":2,"turns":7,"stage":"Repeating","mix":["Find a record","Create or update a record"],"tier":["Connected"],"arr":"\u00a350k to \u00a3250k","csp":"Premier","products":["IQMP (Q-Pulse)"],"am":"James Morgan Shaw","am_src":"sf","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":10,"name":"Suniva","users":1,"weeks":2,"turns":2,"stage":"Repeating","mix":["Find a record"],"tier":["Connected"],"arr":"\u00a350k to \u00a3250k","csp":"No CSP","products":["IQMP (Q-Pulse)"],"am":"Brian Sapp","am_src":"sf","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":11,"name":"Shell Aviation","users":1,"weeks":1,"turns":17,"stage":"Trying","mix":["Draft a document","Find a record","Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Premier","products":["IQMP (Q-Pulse)"],"am":"Kenny Le","am_src":"sf","ch":0,"how":"Name","conf":1.0},{"rank":12,"name":"Kaizen Bioservices (Previously ARC Regulatory)","users":1,"weeks":1,"turns":9,"stage":"Trying","mix":["Find a record","Analyse root cause or risk","Create or update a record"],"tier":["Not on a Mazlan tier"],"arr":"under \u00a310k","csp":"Standard","products":[],"am":"Amar Suemul","am_src":"sf","ch":1,"how":"Name","conf":1.0},{"rank":13,"name":"Howco Group","users":1,"weeks":1,"turns":6,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"Amar Suemul","am_src":"sf","ch":3,"how":"Salesforce ID","conf":1.0},{"rank":14,"name":"GSPK Circuits Ltd","users":1,"weeks":1,"turns":5,"stage":"Trying","mix":["Create or update a record","Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"Amar Suemul","am_src":"sf","ch":2,"how":"Salesforce ID","conf":1.0},{"rank":15,"name":"Prototal UK - (Previously 3T Additive Manufacturing Polymers Ltd)","users":1,"weeks":1,"turns":4,"stage":"Trying","mix":["Find a record","Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"James Morgan Shaw","am_src":"sf","ch":2,"how":"Salesforce ID","conf":1.0},{"rank":16,"name":"Multi-Color Corporation - US","users":1,"weeks":1,"turns":3,"stage":"Trying","mix":["Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"Brian Sapp","am_src":"sf","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":17,"name":"R-Tech Materials","users":1,"weeks":1,"turns":3,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"no ARR match","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"James Morgan Shaw","am_src":"sf","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":18,"name":"Hormann UK Ltd","users":1,"weeks":1,"turns":3,"stage":"Trying","mix":["Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"James Morgan Shaw","am_src":"sf","ch":1,"how":"Name","conf":1.0},{"rank":19,"name":"Massy Machinery Ltd","users":1,"weeks":1,"turns":2,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":null,"am_src":null,"ch":0,"how":"Salesforce ID","conf":1.0},{"rank":20,"name":"Aimia Foods","users":1,"weeks":1,"turns":2,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"no ARR match","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"James Morgan Shaw","am_src":"gs","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":21,"name":"Collins Aerospace","users":1,"weeks":1,"turns":2,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"no ARR match","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"James Morgan Shaw","am_src":"gs","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":22,"name":"Holland & Barrett International Limited","users":1,"weeks":1,"turns":2,"stage":"Trying","mix":["Find a record","Create or update a record"],"tier":["Connected"],"arr":"\u00a350k to \u00a3250k","csp":"Standard","products":["IQMP (Q-Pulse)","Supply Chain"],"am":"James Morgan Shaw","am_src":"sf","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":23,"name":"Talga Group","users":1,"weeks":1,"turns":1,"stage":"Trying","mix":["Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"SF ID not found","products":["IQMP (Q-Pulse)"],"am":"Amar Suemul","am_src":"sf","ch":2,"how":"Name","conf":1.0},{"rank":24,"name":"Tullis Russell Coaters","users":1,"weeks":1,"turns":1,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"James Morgan Shaw","am_src":"sf","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":25,"name":"Macron Safety Systems (UK) Ltd (Johnson Controls)","users":1,"weeks":1,"turns":1,"stage":"Trying","mix":["Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"James Morgan Shaw","am_src":"sf","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":26,"name":"Latus Group (UK) Ltd (FKA ELAS)","users":1,"weeks":1,"turns":1,"stage":"Trying","mix":["Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"Alastair Town","am_src":"gs","ch":0,"how":"Salesforce ID","conf":1.0}],"contact":{"with_am":25,"with_champion":10,"champions":17,"how":[{"label":"Salesforce ID","custs":21},{"label":"Name","custs":5}],"of":26}},"90d":{"base":{"customers":44,"users":93,"turns":1064,"convs":268,"internal_users":13,"active_days_per_user":2.18,"multi_day_users":0.3118,"msgs_per_conv":3.33,"analysed_convs":229},"work_types":[{"label":"Find a record","turns":520,"users":60,"share":0.4887,"custs":35},{"label":"Create or update a record","turns":408,"users":60,"share":0.3835,"custs":30},{"label":"Draft a document","turns":82,"users":14,"share":0.0771,"custs":11},{"label":"Analyse root cause or risk","turns":54,"users":11,"share":0.0508,"custs":8}],"capabilities":[{"label":"Searching CAPAs","turns":300,"users":45,"custs":27,"type":"Find a record"},{"label":"Recording document reviews","turns":120,"users":41,"custs":22,"type":"Create or update a record"},{"label":"Triage","turns":49,"users":26,"custs":19,"type":"Find a record"},{"label":"Audit search","turns":97,"users":18,"custs":14,"type":"Find a record"},{"label":"Drafting documents and artefacts","turns":75,"users":13,"custs":10,"type":"Draft a document"},{"label":"CAPA root cause","turns":51,"users":9,"custs":6,"type":"Analyse root cause or risk"},{"label":"Audit confirm briefing","turns":42,"users":9,"custs":5,"type":"Create or update a record"},{"label":"Audit accept review","turns":18,"users":9,"custs":6,"type":"Create or update a record"},{"label":"Creating CAPAs","turns":146,"users":7,"custs":7,"type":"Create or update a record"},{"label":"Audit checklist search","turns":54,"users":5,"custs":4,"type":"Find a record"},{"label":"Capa action","turns":36,"users":3,"custs":3,"type":"Create or update a record"},{"label":"Audit creation","turns":15,"users":3,"custs":3,"type":"Create or update a record"},{"label":"Occurrence search","turns":9,"users":3,"custs":3,"type":"Find a record"},{"label":"Incident search","turns":11,"users":2,"custs":2,"type":"Find a record"}],"capabilities_more":8,"agent_did":[{"label":"Search","turns":338,"users":60,"custs":32,"share":0.4163},{"label":"Answered directly","turns":278,"users":46,"custs":30,"share":0.3424},{"label":"Create","turns":134,"users":7,"custs":6,"share":0.165},{"label":"Visualise","turns":88,"users":19,"custs":13,"share":0.1084},{"label":"Edit","turns":30,"users":10,"custs":9,"share":0.0369},{"label":"Knowledge lookup","turns":17,"users":6,"custs":5,"share":0.0209}],"changed":{"custs":11,"users":14},"top":{"users":5,"of":93,"turn_share":0.2716,"custs":5,"days":11.4,"rest_days":1.66,"turns_per_user":57.8,"rest_turns_per_user":8.81},"tools":{"turns":812,"tooled":534,"multi_tool":114,"per_turn":1.33,"convs":206,"multi_turn":135,"act_after_find":30},"multi":{"convs":86,"of":229,"custs":22,"users":38},"quality":{"scored":98,"of":229,"dims":{"conversational_continuity":7.62,"factual_and_domain_accuracy":6.4,"intent_recognition":7.99,"response_quality":7.51,"safety_compliance_and_reliability":6.76,"task_completion":6.54},"by_type":[{"label":"Find a record","n":62,"task":6.92},{"label":"Create or update a record","n":22,"task":5.91},{"label":"Draft a document","n":8,"task":5.38},{"label":"Analyse root cause or risk","n":6,"task":6.5}]},"retention":{"cohort":60,"back":16,"rate":0.2667,"acohort":29,"aback":15,"arate":0.5172},"asked_about":[{"label":"Documents, SOPs and procedures","convs":70,"users":44,"custs":25,"other":false},{"label":"A specific record by its number","convs":34,"users":29,"custs":18,"other":false},{"label":"How to use IQMP","convs":26,"users":22,"custs":16,"other":false},{"label":"Audits and inspections","convs":50,"users":25,"custs":16,"other":false},{"label":"CAPAs and corrective actions","convs":27,"users":17,"custs":13,"other":false},{"label":"My assigned and overdue work","convs":31,"users":17,"custs":12,"other":false},{"label":"Incidents and non-conformances","convs":34,"users":19,"custs":12,"other":false},{"label":"Suppliers","convs":10,"users":8,"custs":7,"other":false},{"label":"Users, people and permissions","convs":12,"users":9,"custs":7,"other":false},{"label":"Document reviews due","convs":7,"users":6,"custs":6,"other":false},{"label":"Standards (ISO and similar)","convs":6,"users":5,"custs":5,"other":false},{"label":"Equipment, assets and maintenance","convs":6,"users":6,"custs":5,"other":false},{"label":"Didn't search (a question or a draft)","convs":27,"users":17,"custs":12,"other":true},{"label":"Other searches","convs":12,"users":9,"custs":8,"other":true}],"stages":{"Embedded":{"custs":4,"turns":423,"mix":[{"label":"Find a record","share":0.6028},{"label":"Create or update a record","share":0.2648},{"label":"Analyse root cause or risk","share":0.0733},{"label":"Draft a document","share":0.0591}]},"Repeating":{"custs":19,"turns":552,"mix":[{"label":"Create or update a record","share":0.4928},{"label":"Find a record","share":0.4022},{"label":"Draft a document","share":0.0833},{"label":"Analyse root cause or risk","share":0.0217}]},"Trying":{"custs":21,"turns":89,"mix":[{"label":"Find a record","share":0.4831},{"label":"Create or update a record","share":0.2697},{"label":"Draft a document","share":0.1236},{"label":"Analyse root cause or risk","share":0.1236}]}},"stage_rule":{"embedded_weeks":7,"embedded_users":3,"embedded_reach":0.2,"min_users":2,"repeating_weeks":2,"custom":false,"home":false},"weeks_in_window":13,"arr":{"total":1032809,"priced":39,"of":44,"name_matched":8,"by_stage":{"Embedded":{"total":128238,"priced":4,"of":4,"name_matched":0},"Repeating":{"total":563269,"priced":17,"of":19,"name_matched":4},"Trying":{"total":341303,"priced":18,"of":21,"name_matched":4}}},"dq":{"csp":[{"label":"CSP: Standard","custs":36},{"label":"CSP: Premier","custs":2},{"label":"No CSP","custs":2},{"label":"SF ID not found","custs":2},{"label":"CSP: Essential","custs":1},{"label":"No SF ID","custs":1}],"tiers":[{"label":"Connected","custs":41},{"label":"No new-Home session since 12 Nov","custs":3}],"tier_changed":26,"of":44},"accounts":[{"rank":1,"name":"g15904","users":5,"weeks":11,"turns":133,"stage":"Embedded","mix":["Find a record","Analyse root cause or risk","Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"Amar Suemul","am_src":"sf","ch":2,"how":"Salesforce ID","conf":1.0},{"rank":2,"name":"REAL Digital International","users":5,"weeks":8,"turns":106,"stage":"Embedded","mix":["Find a record","Create or update a record","Analyse root cause or risk"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"Ben Ivell","am_src":"sf","ch":1,"how":"Salesforce ID","conf":1.0},{"rank":3,"name":"Siemens Energy Transmission Service UK","users":6,"weeks":7,"turns":74,"stage":"Embedded","mix":["Find a record","Create or update a record","Draft a document"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"James Morgan Shaw","am_src":"sf","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":4,"name":"Dage Precision Industries Ltd","users":3,"weeks":7,"turns":110,"stage":"Embedded","mix":["Find a record","Create or update a record","Draft a document"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"Amar Suemul","am_src":"sf","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":5,"name":"South Western Railway","users":7,"weeks":6,"turns":93,"stage":"Repeating","mix":["Find a record","Create or update a record","Analyse root cause or risk"],"tier":["Connected"],"arr":"\u00a350k to \u00a3250k","csp":"Premier","products":["IQMP (Q-Pulse)"],"am":"James Morgan Shaw","am_src":"sf","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":6,"name":"Tag Europe Limited","users":5,"weeks":6,"turns":185,"stage":"Repeating","mix":["Create or update a record","Find a record","Draft a document"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"James Morgan Shaw","am_src":"sf","ch":0,"how":"Name","conf":1.0},{"rank":7,"name":"Aimia Foods","users":4,"weeks":6,"turns":11,"stage":"Repeating","mix":["Find a record"],"tier":["Connected"],"arr":"no ARR match","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"James Morgan Shaw","am_src":"gs","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":8,"name":"Howco Group","users":3,"weeks":6,"turns":29,"stage":"Repeating","mix":["Find a record","Draft a document"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"Amar Suemul","am_src":"sf","ch":3,"how":"Salesforce ID","conf":1.0},{"rank":9,"name":"TROX UK Ltd","users":2,"weeks":6,"turns":34,"stage":"Repeating","mix":["Find a record","Draft a document"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"Ben Ivell","am_src":"sf","ch":1,"how":"Salesforce ID","conf":1.0},{"rank":10,"name":"Prototal UK - (Previously 3T Additive Manufacturing Polymers Ltd)","users":1,"weeks":6,"turns":44,"stage":"Repeating","mix":["Find a record","Draft a document","Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"James Morgan Shaw","am_src":"sf","ch":2,"how":"Salesforce ID","conf":1.0},{"rank":11,"name":"Hormann UK Ltd","users":4,"weeks":4,"turns":13,"stage":"Repeating","mix":["Create or update a record","Analyse root cause or risk","Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"James Morgan Shaw","am_src":"sf","ch":1,"how":"Name","conf":1.0},{"rank":12,"name":"CTS Engines","users":2,"weeks":4,"turns":24,"stage":"Repeating","mix":["Find a record","Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"David Blitz","am_src":"sf","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":13,"name":"Grant westfield","users":3,"weeks":3,"turns":34,"stage":"Repeating","mix":["Create or update a record","Find a record","Draft a document"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"Amar Suemul","am_src":"sf","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":14,"name":"Hoya Lens UK Limited","users":3,"weeks":3,"turns":20,"stage":"Repeating","mix":["Create or update a record","Find a record"],"tier":["Connected"],"arr":"no ARR match","csp":"SF ID not found","products":["IQMP (Q-Pulse)"],"am":null,"am_src":null,"ch":0,"how":"Salesforce ID","conf":1.0},{"rank":15,"name":"Latus Group (UK) Ltd (FKA ELAS)","users":3,"weeks":3,"turns":3,"stage":"Repeating","mix":["Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"Alastair Town","am_src":"gs","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":16,"name":"Suniva","users":2,"weeks":3,"turns":3,"stage":"Repeating","mix":["Find a record","Create or update a record"],"tier":["Connected"],"arr":"\u00a350k to \u00a3250k","csp":"No CSP","products":["IQMP (Q-Pulse)"],"am":"Brian Sapp","am_src":"sf","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":17,"name":"LDH (La Doria) Ltd","users":1,"weeks":3,"turns":12,"stage":"Repeating","mix":["Find a record","Draft a document","Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"Amar Suemul","am_src":"sf","ch":2,"how":"Salesforce ID","conf":1.0},{"rank":18,"name":"Rhenus Logistics (Ireland)","users":3,"weeks":2,"turns":5,"stage":"Repeating","mix":["Create or update a record","Find a record"],"tier":["Connected"],"arr":"\u00a350k to \u00a3250k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"James Morgan Shaw","am_src":"sf","ch":1,"how":"Salesforce ID","conf":1.0},{"rank":19,"name":"Talga Group","users":2,"weeks":2,"turns":12,"stage":"Repeating","mix":["Find a record","Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"SF ID not found","products":["IQMP (Q-Pulse)"],"am":"Amar Suemul","am_src":"sf","ch":2,"how":"Name","conf":1.0},{"rank":20,"name":"GSPK Circuits Ltd","users":2,"weeks":2,"turns":8,"stage":"Repeating","mix":["Create or update a record","Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"Amar Suemul","am_src":"sf","ch":2,"how":"Salesforce ID","conf":1.0},{"rank":21,"name":"Holland & Barrett International Limited","users":2,"weeks":2,"turns":6,"stage":"Repeating","mix":["Create or update a record","Find a record"],"tier":["Connected"],"arr":"\u00a350k to \u00a3250k","csp":"Standard","products":["IQMP (Q-Pulse)","Supply Chain"],"am":"James Morgan Shaw","am_src":"sf","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":22,"name":"Multi-Color Corporation - US","users":2,"weeks":2,"turns":4,"stage":"Repeating","mix":["Create or update a record","Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"Brian Sapp","am_src":"sf","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":23,"name":"Kaizen Bioservices (Previously ARC Regulatory)","users":1,"weeks":2,"turns":12,"stage":"Repeating","mix":["Find a record","Create or update a record","Analyse root cause or risk"],"tier":["Not on a Mazlan tier"],"arr":"under \u00a310k","csp":"Standard","products":[],"am":"Amar Suemul","am_src":"sf","ch":1,"how":"Name","conf":1.0},{"rank":24,"name":"Tex-Tech Industries","users":2,"weeks":1,"turns":6,"stage":"Trying","mix":["Create or update a record"],"tier":["Connected"],"arr":"under \u00a310k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":null,"am_src":null,"ch":0,"how":"Salesforce ID","conf":1.0},{"rank":25,"name":"Shell Aviation","users":1,"weeks":1,"turns":17,"stage":"Trying","mix":["Draft a document","Find a record","Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Premier","products":["IQMP (Q-Pulse)"],"am":"Kenny Le","am_src":"sf","ch":0,"how":"Name","conf":1.0},{"rank":26,"name":"MTS Ltd.","users":1,"weeks":1,"turns":14,"stage":"Trying","mix":["Analyse root cause or risk","Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"Amar Suemul","am_src":"sf","ch":2,"how":"Name","conf":1.0},{"rank":27,"name":"Morgan Ward NDT Ltd","users":1,"weeks":1,"turns":14,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"Ben Ivell","am_src":"sf","ch":2,"how":"Salesforce ID","conf":1.0},{"rank":28,"name":"Moll Industries Ireland Ltd","users":1,"weeks":1,"turns":9,"stage":"Trying","mix":["Find a record","Create or update a record"],"tier":["Connected"],"arr":"under \u00a310k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"Amar Suemul","am_src":"sf","ch":2,"how":"Name","conf":1.0},{"rank":29,"name":"Easyjet Engineering (Formerly SR Technics Malta Ltd.)","users":1,"weeks":1,"turns":4,"stage":"Trying","mix":["Create or update a record"],"tier":["Not on a Mazlan tier"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":[],"am":"Ben Ivell","am_src":"sf","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":30,"name":"Ayrshire Roads Alliance C/O East Ayrshire Council","users":1,"weeks":1,"turns":3,"stage":"Trying","mix":["Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"James Morgan Shaw","am_src":"sf","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":31,"name":"R-Tech Materials","users":1,"weeks":1,"turns":3,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"no ARR match","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"James Morgan Shaw","am_src":"sf","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":32,"name":"Camgrain Stores Ltd","users":1,"weeks":1,"turns":2,"stage":"Trying","mix":["Create or update a record"],"tier":["Connected"],"arr":"under \u00a310k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"Amar Suemul","am_src":"sf","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":33,"name":"Airboss Rubber Compounding - Canada","users":1,"weeks":1,"turns":2,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":null,"am_src":null,"ch":0,"how":"Salesforce ID","conf":1.0},{"rank":34,"name":"Meadville Forging Company","users":1,"weeks":1,"turns":2,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"David Blitz","am_src":"sf","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":35,"name":"Chivas Brothers Ltd","users":1,"weeks":1,"turns":2,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"James Morgan Shaw","am_src":"sf","ch":2,"how":"Salesforce ID","conf":1.0},{"rank":36,"name":"Massy Machinery Ltd","users":1,"weeks":1,"turns":2,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":null,"am_src":null,"ch":0,"how":"Salesforce ID","conf":1.0},{"rank":37,"name":"Collins Aerospace","users":1,"weeks":1,"turns":2,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"no ARR match","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"James Morgan Shaw","am_src":"gs","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":38,"name":"ATPI","users":1,"weeks":1,"turns":1,"stage":"Trying","mix":["Find a record"],"tier":["Not on a Mazlan tier"],"arr":"under \u00a310k","csp":"No CSP","products":[],"am":"Ben Ivell","am_src":"sf","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":39,"name":"University Hospital Southampton _CIRU","users":1,"weeks":1,"turns":1,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"no ARR match","csp":"No SF ID","products":["IQMP (Q-Pulse)"],"am":"Ben Ivell","am_src":"sf","ch":0,"how":"Name, fuzzy","conf":0.886},{"rank":40,"name":"Radius Aerospace (Formerly Doncasters Bramah)","users":1,"weeks":1,"turns":1,"stage":"Trying","mix":["Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Essential","products":["IQMP (Q-Pulse)"],"am":null,"am_src":null,"ch":0,"how":"Salesforce ID","conf":1.0},{"rank":41,"name":"Tucker Energy Services Holdings Ltd","users":1,"weeks":1,"turns":1,"stage":"Trying","mix":["Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"Brian Sapp","am_src":"sf","ch":0,"how":"Name","conf":1.0},{"rank":42,"name":"Framptons","users":1,"weeks":1,"turns":1,"stage":"Trying","mix":["Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"Ben Ivell","am_src":"sf","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":43,"name":"Tullis Russell Coaters","users":1,"weeks":1,"turns":1,"stage":"Trying","mix":["Find a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"James Morgan Shaw","am_src":"sf","ch":0,"how":"Salesforce ID","conf":1.0},{"rank":44,"name":"Macron Safety Systems (UK) Ltd (Johnson Controls)","users":1,"weeks":1,"turns":1,"stage":"Trying","mix":["Create or update a record"],"tier":["Connected"],"arr":"\u00a310k to \u00a350k","csp":"Standard","products":["IQMP (Q-Pulse)"],"am":"James Morgan Shaw","am_src":"sf","ch":0,"how":"Salesforce ID","conf":1.0}],"contact":{"with_am":39,"with_champion":15,"champions":26,"how":[{"label":"Salesforce ID","custs":35},{"label":"Name","custs":8},{"label":"Name, fuzzy","custs":1}],"of":44}},"prev":{"from":"15 Oct 2026","to":"13 Nov 2026","base":{"customers":24,"users":41,"turns":325,"convs":77,"internal_users":13,"active_days_per_user":1.66,"multi_day_users":0.1951,"msgs_per_conv":3.26,"analysed_convs":65},"retention":{"cohort":29,"back":5,"rate":0.1724,"acohort":10,"aback":5,"arate":0.5},"top":{"users":3,"turn_share":0.28}},"trend":{"months":["2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10","2026-11","2026-12"],"users":[0,0,0,0,6,18,44,49,18],"custs":[0,0,0,0,5,13,26,29,13],"turns":[0,0,0,0,27,131,448,450,97],"convs":[0,0,0,0,8,33,107,111,34],"days":[null,null,null,null,1.0,1.33,1.73,1.8,1.44],"work_types":{"Analyse root cause or risk":[null,null,null,null,0.0,0.0611,0.0647,0.0356,0.0928],"Create or update a record":[null,null,null,null,0.0741,0.2672,0.4598,0.3044,0.4124],"Find a record":[null,null,null,null,0.4815,0.6107,0.4397,0.5378,0.4639],"Draft a document":[null,null,null,null,0.2593,0.0611,0.0357,0.1222,0.0309],"General conversation":[null,null,null,null,0.1852,0.0,0.0,0.0,0.0]},"intents":{"Report an incident or risk":[null,null,null,null,0.0,0.069,0.0111,0.0106,0.069],"Problem or correction":[null,null,null,null,0.0,0.0,0.0222,0.0106,0.0],"Summarise or chart":[null,null,null,null,0.0,0.1034,0.0889,0.2128,0.1379],"Ask or interpret":[null,null,null,null,0.0,0.0,0.1,0.0532,0.069],"Find a record":[null,null,null,null,0.625,0.4138,0.3444,0.234,0.1724],"Draft a document":[null,null,null,null,0.125,0.1724,0.1222,0.1596,0.2414],"Get a task done":[null,null,null,null,0.125,0.2069,0.1889,0.2128,0.1724],"Learn the product":[null,null,null,null,0.125,0.0345,0.1222,0.1064,0.1379]}},"contact_meta":{"accounts":1442,"linked":1218,"with_am":261,"with_champion":46,"am_from_gs":21,"managers":8,"threshold":0.85,"margin":0.05,"by_how":[{"label":"Salesforce ID","custs":860},{"label":"No match","custs":194},{"label":"Name, exact","custs":178},{"label":"Name","custs":129},{"label":"Name, fuzzy","custs":48},{"label":"No account name","custs":30},{"label":"Manual override","custs":3}]},"contact_built":"2026-12-15"};
@@ -299,7 +571,7 @@ let state = {win: "30d", profile: "user.default", stage: ""};
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pct = (x) => Math.round(x * 100) + "%";
-const pill = (n) => `<span class="pill" style="background: var(--rung-${n})">${n}</span>`;
+const pill = (n) => `<span class="lvpill" style="background: var(--rung-${n})">${n}</span>`;
 
 function rows() {
   const w = DATA[state.win];
@@ -368,12 +640,12 @@ function renderMeasures(rs) {
     <div class="measure">
       <div class="v num">${Math.round(dep / n * 100)}%</div>
       <div class="k">Held back by depth</div>
-      <div class="n">${dep} accounts come back often enough but stay shallow.</div>
+      <div class="n">${dep} ${dep === 1 ? "account comes" : "accounts come"} back often enough but stay shallow.</div>
     </div>
     <div class="measure">
       <div class="v num">${Math.round(freq / n * 100)}%</div>
       <div class="k">Held back by frequency</div>
-      <div class="n">${freq} accounts go deep, just not often.</div>
+      <div class="n">${freq} ${freq === 1 ? "account goes" : "accounts go"} deep, just not often.</div>
     </div>
     <div class="measure ${analyse ? "" : "flag"}">
       <div class="v num">${analyse}</div>
@@ -544,4 +816,38 @@ document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click"
 $("#profile").addEventListener("change", e => { state.profile = e.target.value; render(); });
 $("#stagef").addEventListener("change", e => { state.stage = e.target.value; render(); });
 render();
+</script>
+
+<script>
+/* Scroll reveal + staggered cascades. Inline at the end of <body>.
+   Adds .rv to blocks and toggles .rv-play when they enter the viewport. */
+(function(){
+  function tag(parents, step, cap){
+    parents.forEach(function(parent){
+      Array.prototype.forEach.call(parent.children, function(el, i){
+        if(!el.classList) return;
+        el.classList.add('rv');
+        el.style.setProperty('--d', Math.min(i*step, cap)+'ms');
+      });
+    });
+  }
+  tag(Array.prototype.slice.call(document.querySelectorAll('.grid')), 60, 480);
+  document.querySelectorAll('.board-hd, .board-row').forEach(function(row, r){
+    row.querySelectorAll('.flap').forEach(function(f, i){ f.style.setProperty('--d', (r*120 + i*70)+'ms'); });
+  });
+  document.querySelectorAll('section .wrap > *, header .wrap > *').forEach(function(el, i){
+    if(el.classList.contains('grid') || el.classList.contains('secnum')) return;
+    el.classList.add('rv');
+    el.style.setProperty('--d', Math.min(i*85, 600)+'ms');
+  });
+  var items = document.querySelectorAll('.rv');
+  if(!('IntersectionObserver' in window)){
+    items.forEach(function(el){ el.classList.add('rv-play'); });
+    return;
+  }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){ entry.target.classList.toggle('rv-play', entry.isIntersecting); });
+  }, {threshold:0.15});
+  items.forEach(function(el){ io.observe(el); });
+})();
 </script>
