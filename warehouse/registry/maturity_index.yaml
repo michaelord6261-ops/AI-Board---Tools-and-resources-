@@ -11,9 +11,9 @@
 # Status: PROPOSED. Level names come from the draft AI Fluency with Mazlan guide (not approved).
 # Every frequency figure is a starting hypothesis carried from the contact records brief, not a
 # finding. See docs/decisions.md.
-version: "1.0.0"
+version: "1.1.0"  # 1.1.0 adds user-type expectation profiles. The formula is unchanged.
 status: proposed
-target_level: 3  # Ideagen's goal: every active user at Practitioner or above.
+portfolio_target_level: 3  # Ideagen's goal, applied to the addressable population (see profiles).
 
 levels:
   0: {name: "Not started", measured: true, note: "Has access, has not signed in during the window."}
@@ -33,23 +33,140 @@ depth:
   default: 0
 
 # Frequency, F: active days in the window. Each band caps the level frequency alone can support.
-frequency_bands:
-  - {id: F0, min_active_days: 0, max_active_days: 0, level_cap: 0}
-  - {id: F1, min_active_days: 1, max_active_days: 2, level_cap: 1}
-  - {id: F2, min_active_days: 3, max_active_days: 11, level_cap: 2}
-  - {id: F3, min_active_days: 12, max_active_days: 17, level_cap: 3}
-  - {id: F4, min_active_days: 18, max_active_days: null, level_cap: 5}
+# A band set is a calibration, not a rule. Which set applies comes from the person's expectation
+# profile, because "active most days" means something different to a Quality Manager than to someone
+# who raises a permit to work once a month.
+band_sets:
+  # v1.0 thresholds, carried from the contact records brief, for people whose job calls for
+  # Mazlan-relevant work most weeks.
+  standard:
+    bands:
+      - {id: F0, min_active_days: 0, max_active_days: 0, level_cap: 0}
+      - {id: F1, min_active_days: 1, max_active_days: 2, level_cap: 1}
+      - {id: F2, min_active_days: 3, max_active_days: 11, level_cap: 2}
+      - {id: F3, min_active_days: 12, max_active_days: 17, level_cap: 3}
+      - {id: F4, min_active_days: 18, max_active_days: null, level_cap: 5}
+    lift_min_active_days: 12
+
+  # For people whose job calls for Mazlan-relevant work a few times a month. One considered use in
+  # the month IS occasional use, which is the definition of Explorer, so the first band caps at 2
+  # rather than 1. Without this, an end user doing exactly what their job requires scores as a
+  # Starter for ever and Autopilot keeps telling them to use Mazlan more.
+  occasional:
+    bands:
+      - {id: F0, min_active_days: 0, max_active_days: 0, level_cap: 0}
+      - {id: F1, min_active_days: 1, max_active_days: 2, level_cap: 2}
+      - {id: F2, min_active_days: 3, max_active_days: 5, level_cap: 3}
+      - {id: F3, min_active_days: 6, max_active_days: 11, level_cap: 5}
+      - {id: F4, min_active_days: 12, max_active_days: null, level_cap: 5}
+    lift_min_active_days: 6
 
 # measured = min(5, max(sign_in_floor, min(D, F_cap)) + lift)
+# The formula is the same for everyone. Only the band set and the target change by profile.
 formula:
   sign_in_floor: 1  # anyone who signed in at least once scores at least this
   lift:
     amount: 1
-    min_active_days: 12
     min_depth: 1
-    note: "Recognises the person who has made Mazlan part of the week while the work is still
-      shallow. Whether 12 days is the right trigger is an empirical question."
+    min_active_days: from_band_set  # band_sets.<set>.lift_min_active_days
+    note: "Recognises the person who has made Mazlan part of their working rhythm while the work is
+      still shallow. Whether 12 days is the right trigger for the standard set is an empirical
+      question."
   max_level: 5
+
+# ---------------------------------------------------------------------------------------------
+# User type. A Champion and an end user do different jobs, so the same score means different things.
+# ---------------------------------------------------------------------------------------------
+user_types:
+  champion:
+    label: "Mazlan Champion"
+    source: "Salesforce Contact.Mazlan_Role__c = Mazlan Champion"
+    note: "A role, not a level. A Champion can sit at any level."
+  user:
+    label: "Mazlan User"
+    source: "Salesforce Contact.Mazlan_Role__c = Mazlan User"
+    default: true  # anyone not flagged is scored as a Mazlan User
+
+# The top 5% PROPOSES a Champion flag. It never feeds scoring.
+#
+# Why: defining Champions by high usage and then expecting Champions to use Mazlan more is circular,
+# and it would quietly move people into a harder profile for doing well. So the percentile is a
+# discovery mechanism for Champions the Salesforce flag has missed, which matters because the flag
+# goes stale (the contact records brief records that enrichment is suspended and titles are not
+# refreshed). It behaves exactly like the confirmation gate: the data proposes, a human decides.
+champion_discovery:
+  percentile: 5  # top 5% by golden actions completed in the window
+  scope: [product, account]  # rank within product and account
+  min_cohort: 20  # below this, an account has no meaningful top 5%: fall back to product-wide
+  fallback_scope: [product]
+  action: propose_champion_flag  # route to the adoption manager; never auto-apply
+  feeds_scoring: false
+
+# ---------------------------------------------------------------------------------------------
+# Expectation profiles: one formula, several calibrations. Resolution order is exact product match,
+# then the user type's default. Every score row records the profile_id that produced it.
+#
+# Each profile states its rationale in the file, so a change to what we expect of a population is a
+# reviewed change to a documented reason, not an unexplained change to a number.
+# ---------------------------------------------------------------------------------------------
+profiles:
+  - id: champion.default
+    user_type: champion
+    product: default
+    band_set: standard
+    target_level: 4
+    rationale: >
+      Mazlan-relevant work is the core of the job, so Mazlan-relevant work most weeks is a fair
+      expectation. The target is Builder rather than Practitioner because a Champion is expected to
+      make reusable prompts and templates for colleagues, which is what level 4 means. A Champion
+      sitting at 3 is not failing; it is the gap the adoption manager is there to close.
+
+  - id: user.default
+    user_type: user
+    product: default
+    band_set: standard
+    target_level: 3
+    rationale: >
+      The portfolio target. Applies to Mazlan Users whose role involves Mazlan-relevant work most
+      weeks, such as Quality Managers and Audit Managers in Ideagen Quality Management Professional.
+      Level 3, Practitioner, is reachable through regular confident use of their own work, which is
+      something adoption can deliver.
+
+  - id: user.occasional
+    user_type: user
+    product: PENDING  # Product to confirm which products and roles sit here. See open decisions.
+    band_set: occasional
+    target_level: 2
+    rationale: >
+      For general end users whose job calls for Mazlan-relevant work a few times a month: reading a
+      document, requesting training, raising a permit to work. Level 2, Explorer, is the honest
+      ceiling for a job with no weekly Mazlan-relevant task, and a level 3 target would mark a
+      well-adopted user as failing against work their role does not contain. A person here who is at
+      target gets recognition in reporting and no nudges, which is the point.
+
+# Reserved. Product and role both shape the jobs to be done, and product alone is an approximation:
+# Ideagen Quality Management Professional has occasional end users too. Carried as a blank field so
+# the structure is future-proof, per the contact records brief's simplicity principle.
+profile_dimensions_reserved: [role_band]
+
+# Reporting must be filterable by user type, and the two measures answer different questions.
+reporting:
+  filters: [user_type, product, account, region, profile_id]
+  measures:
+    - id: portfolio_target
+      definition: "Share of active users at level 3 or above"
+      note: "The board number. Report it split by user type, never as one blended figure: an account
+        of mostly end users and an account of mostly Champions are not comparable."
+    - id: at_profile_target
+      definition: "Share of active users at or above their own profile's target level"
+      note: "The fairer operational measure, and the one Autopilot works to. A Champion at 3 counts
+        as below target here while counting as at target on the board number, which is the honest
+        reading of both."
+  rules:
+    - "Always show which profile produced a level. An unexplained target is a number people argue
+      with."
+    - "Report Champions and Mazlan Users separately by default. Blending them hides both."
+    - "Report level 0 share separately so it cannot hide inside an average."
 
 # Gates only ever hold a level back. They never push one up.
 gates:
@@ -80,5 +197,11 @@ curriculum:
   breadth_gated: breadth  # uploads, multi-turn briefing, a second agent
   confirmation_pending: confirmation_request  # route to a Champion, do not serve content
   level_zero: first_quick_win
+  at_or_above_profile_target: none  # serve nothing; recognise in reporting instead
   note: "Content is tagged to the level it moves a person OUT of, not the level they are at. Every
-    recommendation records which axis it set out to move."
+    recommendation records which axis it set out to move, and the profile_id it was judged against."
+  suppression:
+    - "A person at or above their profile target gets no nudges. The weekly caps are a ceiling, not
+      a quota, and nagging a well-adopted end user is how an adoption agent loses its welcome."
+    - "Content must match the user type as well as the level: coaching and library-building material
+      goes to Champions, not to someone who raises a permit to work once a month."
