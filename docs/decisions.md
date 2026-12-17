@@ -26,6 +26,13 @@ Format: ID, status, decision or question, owner.
 - D19 (2026-12-17): Autopilot suppresses curriculum for anyone at or above their profile target. An occasional end user doing exactly what their job asks is not a problem to fix.
 - D20 (2026-12-17): Reporting is filterable by user type, product, account, region and profile. `role_band` is reserved as a future profile dimension.
 
+- D21 (2026-12-17): The prototype and the index are scored on conversation data (the usage artefact), not on Gainsight PX feature events. PX reach for Mazlan in IQMP was 86 of 27,956 active users in 30 days, and one mis-mapped feature ("Review with Mazlan- Document Record _ ERROR WITH MAPPING") carried 13,502 users before stopping dead, so PX cannot carry depth yet. PX returns as the depth source once the golden features are instrumented (Q22).
+- D22 (2026-12-17): Frequency is measured as share of active weeks over a 90-day window, not active days over 30. The usage artefact counts weeks, and no conversion from weeks to days exists without inventing a distribution. Bands: W0 0 weeks cap 0, W1 up to a quarter cap 2, W2 a quarter to half cap 3, W3 half to four fifths cap 4, W4 four fifths or more cap 5, with the lift at half.
+- D23 (2026-12-17): Depth carries forward within the window. A person who did root cause analysis in week 2 is still at that depth in week 9 without repeating it.
+- D24 (2026-12-17): Depth, not habit, is the binding constraint. On conversation data 23 percent of accounts reach level 3, 62 percent are held back by depth and 4 percent by frequency. On PX the same accounts read 0 percent, 16 percent depth-bound and 32 percent frequency-bound. This reverses the earlier reading that Mazlan has a habit problem: it has a curriculum problem.
+- D25 (2026-12-17): Thresholds are not loosened before measurement changes land. Re-scoring the PX cohort generously (90-day window, active weeks, carried depth) moved level 3 attainment from 0 percent to 2.5 percent. Generosity was never the constraint, instrumentation was.
+- D26 (2026-12-17): The contact record is carried in the prototype with its quality stated rather than hidden. 25 of 26 accounts have an account manager, 17 people are flagged as Champions across 10 accounts, 81 percent of accounts match on Salesforce ID and 0 people carry a Mazlan Role. Level 0 cannot be derived from usage data at all, because a person who has never signed in does not appear in it: the addressable denominator is a contact-record question, not a usage question.
+
 ## Open
 - Q1: SQL dialect (T-SQL, Fabric or Synapse). Owner: Gavin (per kit).
 - Q2: Where does the code live until the `mazlan-adoption-brain` repo exists? Owner: Michael Ord.
@@ -54,3 +61,8 @@ Format: ID, status, decision or question, owner.
 - Q25: Reconcile the stated Ideagen goal of level 3 for everyone with a profile target of level 2 for general end users. Either the goal applies to Champions and role-holders whose jobs contain Mazlan-relevant work most weeks, or a level 3 target for someone who raises a permit once a month is not a real target. Owner: Adoption team.
 - Q26: Is the top-5% percentile scoped per product per account, or per product across the estate? `min_cohort` is 20, with a per-product fallback, and the two answers rank different people. Owner: Adoption team.
 - Q27: Should Champions have a higher target (4) or the same target with a different band set? v1.1.0 assumes the higher target. Owner: Adoption team.
+- Q28: Confirm the maturity level of each observed work type. The prototype maps eight observed work types to levels 1 to 3; no observed work type currently reaches level 4 or 5. Owner: Product and Adoption team.
+- Q29: Do the 14 named capabilities in the usage artefact replace the top five golden features per product, or sit alongside them? Owner: Product.
+- Q30: Specify the per-person feed. The usage artefact is per account; the index is defined per person, so the prototype's person view is derived rather than measured. Owner: Data and Adoption team.
+- Q31: Set the Mazlan Role field live on the Salesforce contact record. Zero people carry it today, so every person scores on the default profile. Supersedes the discovery part of Q24. Owner: Michael Ord.
+- Q32: Define who is not addressable. Accounts where Mazlan is not offered, and people whose role contains no Mazlan-relevant work, should be out of the denominator rather than scored 0. Owner: Adoption team.
